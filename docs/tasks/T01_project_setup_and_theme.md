@@ -1,6 +1,6 @@
 # T01 — Khởi Tạo Dự Án Flutter, Hệ Thống Dual Theme & App Shell
 
-> **Epic:** `T01` | **Lịch trình:** Ngày 1 – 2 | **Trạng thái:** `[ ] Chưa bắt đầu`  
+> **Epic:** `T01` | **Lịch trình:** Ngày 1 – 2 | **Trạng thái:** `[x] Hoàn thành`  
 > **Prerequisites:** Máy đã cài Flutter `3.50.0` (Dart `3.14.0`) và Android SDK.  
 > **Tài liệu tham chiếu:** [Product Spec §5–6](../flexgpa_product_spec.md) • [UI Design Preview](../ui_design_preview.md) • [Design System](../ui_preview/DESIGN_SYSTEM.md)
 
@@ -48,7 +48,7 @@ lib/
 
 ## 3. Danh Sách Sub-task Chi Tiết
 
-### `[ ]` T01.1 — Khởi tạo dự án Flutter & Cấu hình Android/iOS chuẩn Google Play 2026
+### `[x]` T01.1 — Khởi tạo dự án Flutter & Cấu hình Android/iOS chuẩn Google Play 2026
 - Chạy khởi tạo dự án Flutter ngay trong thư mục repo `e:\MobileApp\FlexGPA` (giữ nguyên thư mục `docs/` và `.git/`):
   - Organization: `com.flexgpa`, Project name: `flexgpa`, `applicationId`: `com.flexgpa.app`.
   - Platforms: `android`, `ios`.
@@ -59,21 +59,21 @@ lib/
 - Cập nhật `analysis_options.yaml`: bật `flutter_lints`, kích hoạt thêm các rule an toàn (`prefer_const_constructors`, `prefer_final_locals`, `avoid_print`, `unawaited_futures`).
 - **Acceptance Criteria:** `flutter create` không ghi đè mất thư mục `docs/`; `flutter build apk --debug` biên dịch thành công ngay từ khung trắng.
 
-### `[ ]` T01.2 — Cài đặt Dependencies Phase 1 & Bundle Font `Plus Jakarta Sans` Offline
+### `[x]` T01.2 — Cài đặt Dependencies Phase 1 & Bundle Font `Plus Jakarta Sans` Offline
 - Khai báo trong `pubspec.yaml`:
   - **Runtime dependencies:** `flutter_riverpod`, `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `shared_preferences`, `go_router`, `flutter_local_notifications`, `timezone`, `share_plus`, `gal`, `path_provider`, `intl`, `uuid`, `barcode_widget`.
   - **Dev dependencies:** `drift_dev`, `build_runner`, `flutter_lints`, `mocktail`.
 - Tải 5 file font `Plus Jakarta Sans` (Regular `400`, Medium `500`, SemiBold `600`, Bold `700`, ExtraBold `800` — bản hỗ trợ đầy đủ tiếng Việt) đặt vào `assets/fonts/` và khai báo trong mục `fonts:` của `pubspec.yaml`.
 - **Acceptance Criteria:** `flutter pub get` thành công không xung đột version; font `Plus Jakarta Sans` hiển thị sắc nét đầy đủ dấu tiếng Việt (`Ă, Â, Đ, Ê, Ô, Ơ, Ư`) ngay cả khi tắt Wi-Fi / bật Airplane Mode.
 
-### `[ ]` T01.3 — Tạo cấu trúc thư mục phân lớp & Riverpod Bootstrap
+### `[x]` T01.3 — Tạo cấu trúc thư mục phân lớp & Riverpod Bootstrap
 - Tạo đầy đủ cây thư mục `lib/core/`, `lib/data/`, `lib/domain/`, `lib/features/`.
 - Trong `lib/main.dart`:
   - Gọi `WidgetsFlutterBinding.ensureInitialized()`.
   - Khởi tạo trước `SharedPreferences.getInstance()` và inject qua `ProviderScope(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)])` để mọi provider đọc settings đồng bộ (không bị nháy màn hình sai Theme lúc khởi động!).
 - **Acceptance Criteria:** App khởi động không bị flash màn hình trắng/đen lệch theme; `ProviderScope` sẵn sàng cho toàn bộ app.
 
-### `[ ]` T01.4 — Xây dựng Hệ thống Dual Theme & `FlexThemeExtension`
+### `[x]` T01.4 — Xây dựng Hệ thống Dual Theme & `FlexThemeExtension`
 - Bám sát token màu & typography từ [Product Spec §5](../flexgpa_product_spec.md) và [DESIGN_SYSTEM.md](../ui_preview/DESIGN_SYSTEM.md):
   - **Light Mode — `Fresh Gen-Z Academic Light` (Mặc định `ThemeMode.light`):**
     - Background / Surface: `#F8FAFC` (Snow Alabaster), Card: `#FFFFFF` với viền `#E2E8F0` & shadow mềm.
@@ -88,7 +88,7 @@ lib/
 - Tạo `themeModeProvider` (`NotifierProvider<ThemeModeNotifier, ThemeMode>`) đọc/ghi `SharedPreferences` với giá trị mặc định **`ThemeMode.light`** và hỗ trợ cả 3 giá trị (`light`, `dark`, `system`).
 - **Acceptance Criteria:** Chuyển đổi Light ↔ Dark diễn ra tức thì toàn app; khởi động lại app vẫn giữ nguyên ThemeMode đã chọn; độ tương phản text đạt WCAG AA trên cả 2 theme.
 
-### `[ ]` T01.5 — Thiết lập `go_router` 4-Tab Shell & Shared UI Primitives
+### `[x]` T01.5 — Thiết lập `go_router` 4-Tab Shell & Shared UI Primitives
 - Cấu hình `GoRouter` dùng `StatefulShellRoute.indexedStack` gồm 4 nhánh tương ứng 4 màn hình thiết kế:
   1. `/home` — **Tính GPA** (icon `calculate_outlined` / `calculate`)
   2. `/calc-retake` — **Cải thiện** (icon `trending_up`)
@@ -120,6 +120,6 @@ flutter test
 flutter build apk --debug
 ```
 
-- [ ] `flutter analyze` trả về **0 errors, 0 warnings**.
-- [ ] Chạy app trên Emulator/Device: 4 tab hoạt động, badge `HOT` hiển thị rõ ở tab Flex Studio, nút `☀️ Sáng | 🌙` đổi giao diện mượt mà và lưu lại sau khi restart app.
-- [ ] Commit: `feat(T01): initialize Flutter project, offline fonts, dual theme and 4-tab shell`.
+- [x] `flutter analyze` trả về **0 errors, 0 warnings**.
+- [x] Chạy app trên Emulator/Device: 4 tab hoạt động, badge `HOT` hiển thị rõ ở tab Flex Studio, nút `☀️ Sáng | 🌙` đổi giao diện mượt mà và lưu lại sau khi restart app.
+- [x] Commit: `feat(T01): initialize Flutter project, offline fonts, dual theme and 4-tab shell`.
