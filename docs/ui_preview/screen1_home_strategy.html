@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>FlexGPA</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-tertiary": "#472a00", "background": "#0b1326", "primary-container": "#a078ff", "on-tertiary-fixed-variant": "#653e00", "on-secondary": "#003640", "tertiary-fixed-dim": "#ffb95f", "inverse-on-surface": "#283044", "on-tertiary-fixed": "#2a1700", "tertiary-container": "#ca8100", "outline-variant": "#494454", "surface-container-high": "#222a3d", "on-secondary-fixed": "#001f26", "on-surface-variant": "#cbc3d7", "on-secondary-fixed-variant": "#004e5c", "tertiary": "#ffb95f", "inverse-primary": "#6d3bd7", "secondary-fixed": "#acedff", "primary-fixed": "#e9ddff", "tertiary-fixed": "#ffddb8", "surface-tint": "#d0bcff", "primary": "#d0bcff", "surface": "#0b1326", "on-primary-container": "#340080", "on-error-container": "#ffdad6", "on-primary": "#3c0091", "surface-dim": "#0b1326", "inverse-surface": "#dae2fd", "surface-variant": "#2d3449", "on-surface": "#dae2fd", "on-error": "#690005", "surface-container-low": "#131b2e", "secondary-container": "#03b5d3", "surface-container-highest": "#2d3449", "on-tertiary-container": "#3e2400", "on-primary-fixed-variant": "#5516be", "on-primary-fixed": "#23005c", "outline": "#958ea0", "surface-container-lowest": "#060e20", "primary-fixed-dim": "#d0bcff", "secondary": "#4cd7f6", "on-background": "#dae2fd", "secondary-fixed-dim": "#4cd7f6", "surface-bright": "#31394d", "surface-container": "#171f33", "on-secondary-container": "#00424e", "error-container": "#93000a", "error": "#ffb4ab" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "space-md": "1rem", "space-xl": "2rem", "margin-tablet": "1.5rem", "margin": "1rem", "space-sm": "0.5rem", "gutter-sm": "0.75rem", "gutter": "1rem", "space-lg": "1.5rem" }, fontFamily: { "display-hero-mobile": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "stat-numeric": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "display-hero": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"] }, fontSize: { "display-hero-mobile": ["36px", { lineHeight: "42px", letterSpacing: "-0.03em", fontWeight: "800" }], "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }], "label-lg": ["13px", { lineHeight: "16px", letterSpacing: "0.04em", fontWeight: "700" }], "title-md": ["16px", { lineHeight: "22px", fontWeight: "600" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "label-md": ["11px", { lineHeight: "14px", letterSpacing: "0.06em", fontWeight: "700" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "stat-numeric": ["28px", { lineHeight: "32px", letterSpacing: "-0.02em", fontWeight: "800" }], "headline-lg-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "700" }], "headline-lg": ["32px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "700" }], "display-hero": ["48px", { lineHeight: "54px", letterSpacing: "-0.03em", fontWeight: "800" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#0b1326;color:#dae2fd;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-md text-body-md text-on-surface min-h-screen flex flex-col selection:bg-primary selection:text-on-primary"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="FlexGPA App Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDZZPG-YQ5ZW7dIQDX2EAYALYRGTsuIuIM5hg_EGay4c0jBANDsDWw5zpmqs8XdLe4l9G3UAZSB5KLj18V7twhDrOk3czLEMdgah0LK186TLc_EcGVg-rIQzaKilO0as50QFd6RIC2LjL35xP5rs0p4w-uRAlimNhYEjja2bWyO6q2u98BT7uJcJ9ZdZYffTOLWBvcU3Xce7pAlw-5JE3gt4E7S37x0jXXGQCKwigYVaqE9ShX1krhsQIg"/><div class="flex flex-col"><span class="font-label-md text-label-md text-secondary tracking-widest uppercase">FlexGPA</span><span class="font-title-md text-title-md text-on-surface leading-tight">Tính Gpa</span></div></div><div class="flex items-center gap-space-sm"><button aria-label="Thông báo" class="w-11 h-11 flex items-center justify-center rounded-full bg-surface-container-high/60 text-secondary hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span></button><div class="relative flex items-center justify-center p-[2px] rounded-full bg-gradient-to-tr from-primary to-secondary"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDoqh0BXCYzchJ--SDro1EwJJnXQ5x8wWYr0S4mYlDB6oHWyfb8im32R_4VLHGhajIkOm3yN1tfo7YXRlvwiJV-18zxToKX6TQCqMnwqzCDezTnoHSBcrESIScRyzeJTyEYnpy8gMnglR0NdOYSKQ8q9Ltr5jkWZhz9hT8t9NxznWCTjDVbQ-p36k8qiZIbmYzyox4FQp1PsXAYp3V9Tkuh-A2ugsDzghPjKjf0_hX6-UyN9aSiiSoYYYncB1MWYiZa4gBW0kpoG9s"/></div></div></div></header><main class="flex-1 w-full pt-16 pb-24 bg-surface min-h-screen relative"><div class="flex flex-col w-full pb-6 px-margin">
+<!-- University & System Quick Switcher -->
+<div class="flex items-center justify-between gap-space-sm pt-space-xs pb-space-sm">
+<button class="flex items-center gap-space-xs bg-surface-container-high/80 hover:bg-surface-variant px-3 py-1.5 rounded-full transition-all active:scale-95 shadow-sm">
+<span class="text-base leading-none">🎓</span>
+<span class="font-label-lg text-label-lg text-on-surface">HUTECH (Thang 4.0)</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">expand_more</span>
+</button>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/20 text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-md text-label-md tracking-wider uppercase">Quy chế tín chỉ</span>
+</div>
+</div>
+<!-- Hero Summary Card: Deep Space Indigo + Cyber Glass Gauge -->
+<div class="relative overflow-hidden rounded-lg bg-surface-container-low shadow-xl p-space-md mb-space-md">
+<!-- Ambient Neon Light Leak -->
+<div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-secondary/15 blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col items-center">
+<!-- Dynamic SVG Glowing Arc Progress Ring -->
+<div class="relative w-44 h-44 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90 transform" viewbox="0 0 160 160">
+<circle class="text-surface-container-highest" cx="80" cy="80" fill="none" opacity="0.6" r="66" stroke="currentColor" stroke-width="12"></circle>
+<circle class="transition-all duration-700 ease-out" cx="80" cy="80" fill="none" id="gpaCircle" r="66" stroke="url(#neonGradient)" stroke-dasharray="414.69" stroke-dashoffset="88.1" stroke-linecap="round" stroke-width="12"></circle>
+<defs>
+<lineargradient id="neonGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#4cd7f6"></stop>
+<stop offset="50%" stop-color="#d0bcff"></stop>
+<stop offset="100%" stop-color="#a078ff"></stop>
+</lineargradient>
+</defs>
+</svg>
+<!-- Center Score Readout -->
+<div class="absolute flex flex-col items-center justify-center text-center">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">GPA Tích Lũy</span>
+<div class="flex items-baseline gap-0.5 my-0.5">
+<span class="font-display-hero-mobile text-display-hero-mobile text-primary drop-shadow-[0_0_12px_rgba(208,188,255,0.4)]" id="currentGpaDisplay">3.15</span>
+<span class="font-title-md text-title-md text-outline">/4.0</span>
+</div>
+<!-- Rank Status Pill -->
+<div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-container/30 text-tertiary">
+<span class="text-xs">🔥</span>
+<span class="font-label-md text-label-md font-bold">Khá (Sắp chạm Giỏi)</span>
+</div>
+</div>
+</div>
+<!-- Credit Milestone Mini Bar -->
+<div class="w-full mt-space-sm px-space-xs">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-md text-label-md text-on-surface-variant">Tiến độ tín chỉ: <strong class="text-on-surface font-semibold">85/135 TC</strong></span>
+<span class="font-label-md text-label-md text-secondary font-bold">63% Hoàn thành</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-primary rounded-full transition-all duration-500" style="width: 63%"></div>
+</div>
+</div>
+<!-- Quick 4-Metrics Interactive Grid -->
+<div class="grid grid-cols-2 gap-space-xs w-full mt-space-md pt-space-xs">
+<!-- Metric 1 -->
+<div class="flex flex-col p-2.5 rounded-DEFAULT bg-surface-container/70 shadow-sm transition-transform active:scale-[0.98]">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md">Tổng TC khóa</span>
+<span class="material-symbols-outlined text-[15px] text-outline">edit</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mt-0.5 font-bold">135 <span class="font-label-md text-label-md font-normal text-on-surface-variant">TC</span></span>
+</div>
+<!-- Metric 2 -->
+<div class="flex flex-col p-2.5 rounded-DEFAULT bg-surface-container/70 shadow-sm transition-transform active:scale-[0.98]">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md">TC đã tích lũy</span>
+<span class="material-symbols-outlined text-[15px] text-outline">edit</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-secondary mt-0.5 font-bold">85 <span class="font-label-md text-label-md font-normal text-on-surface-variant">TC</span></span>
+</div>
+<!-- Metric 3 -->
+<div class="flex flex-col p-2.5 rounded-DEFAULT bg-surface-container/70 shadow-sm transition-transform active:scale-[0.98]">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md">Xếp loại dự kiến</span>
+<span class="material-symbols-outlined text-[15px] text-tertiary">star</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-tertiary mt-0.5 font-bold">Khá <span class="font-label-md text-label-md text-on-surface-variant font-normal">(&gt;2.50)</span></span>
+</div>
+<!-- Metric 4: Stepper -->
+<div class="flex flex-col p-2.5 rounded-DEFAULT bg-surface-container/70 shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md">ĐK kỳ tới</span>
+<span class="material-symbols-outlined text-[15px] text-primary">school</span>
+</div>
+<div class="flex items-center justify-between mt-0.5">
+<button class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface hover:bg-surface-bright active:scale-90 transition-transform" id="btnCreditMinus">
+<span class="material-symbols-outlined text-[14px]">remove</span>
+</button>
+<span class="font-headline-sm text-headline-sm text-primary font-bold" id="nextSemCredits">18 <span class="font-label-md text-label-md font-normal text-on-surface-variant">TC</span></span>
+<button class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface hover:bg-surface-bright active:scale-90 transition-transform" id="btnCreditPlus">
+<span class="material-symbols-outlined text-[14px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Mode Switcher Tabs -->
+<div class="flex items-center gap-1.5 p-1 rounded-full bg-surface-container-lowest/90 shadow-inner mb-space-md overflow-x-auto">
+<button class="flex-1 min-w-[105px] py-2 px-3 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-label-lg text-label-lg shadow-[0_0_16px_rgba(160,120,255,0.4)] flex items-center justify-center gap-1 whitespace-nowrap">
+<span>🎯</span> Chiến lược
+    </button>
+<button class="flex-1 min-w-[95px] py-2 px-3 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors flex items-center justify-center gap-1 whitespace-nowrap">
+<span>⚡</span> Tính nhanh
+    </button>
+<button class="flex-1 min-w-[95px] py-2 px-3 rounded-full text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors flex items-center justify-center gap-1 whitespace-nowrap">
+<span>🔁</span> Cải thiện
+    </button>
+</div>
+<!-- Strategy Section -->
+<div class="flex flex-col gap-space-md">
+<!-- Interactive Target GPA Simulator Module -->
+<div class="flex flex-col p-space-md rounded-lg bg-surface-container shadow-md">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">flag</span>
+<span class="font-title-md text-title-md text-on-surface">Mục tiêu ra trường</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-md text-label-md font-bold uppercase tracking-wider" id="targetRankPill">
+          Bằng Giỏi 🏆
+        </span>
+</div>
+<div class="flex items-baseline justify-between mt-space-xs mb-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant">GPA tích lũy kỳ vọng:</span>
+<span class="flex items-baseline gap-1 font-headline-lg-mobile text-headline-lg-mobile text-secondary font-extrabold">
+<span id="sliderValueText">3.25</span>
+<span class="font-title-md text-title-md text-on-surface-variant font-normal">/ 4.00</span>
+</span>
+</div>
+<!-- Range Slider -->
+<div class="relative flex items-center w-full my-2">
+<input class="w-full h-2 rounded-full appearance-none cursor-pointer bg-surface-container-highest accent-secondary focus:outline-none" id="targetSlider" max="3.80" min="2.50" step="0.05" type="range" value="3.25"/>
+</div>
+<!-- Quick Preset Chips -->
+<div class="flex items-center justify-between gap-space-xs mt-2 pt-1">
+<button class="preset-chip flex-1 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all active:scale-95 text-center" data-val="2.50">
+          Khá (2.5)
+        </button>
+<button class="preset-chip active-preset flex-1 py-1.5 rounded-full bg-primary/20 text-primary font-label-md text-label-md transition-all active:scale-95 text-center font-bold shadow-[0_0_10px_rgba(208,188,255,0.3)]" data-val="3.25">
+          ✓ Giỏi (3.25)
+        </button>
+<button class="preset-chip flex-1 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all active:scale-95 text-center" data-val="3.60">
+          Xuất sắc (3.6)
+        </button>
+</div>
+</div>
+<!-- Real-time Target Requirement Alert Card -->
+<div class="relative overflow-hidden rounded-lg bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low p-space-md shadow-lg">
+<div class="flex items-start gap-3">
+<div class="w-11 h-11 shrink-0 rounded-full bg-secondary/15 flex items-center justify-center text-secondary shadow-[0_0_14px_rgba(76,215,246,0.3)]">
+<span class="material-symbols-outlined text-[24px]">rocket_launch</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-secondary uppercase font-bold tracking-wider">Nhiệm vụ kỳ tới</span>
+<span class="text-xs">⚡</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface mt-0.5 leading-snug">
+            Cần đạt GPA học kỳ: <strong class="font-stat-numeric text-stat-numeric text-secondary font-black drop-shadow-[0_0_8px_rgba(76,215,246,0.4)]" id="requiredGpaDisplay">3.72</strong>
+</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Thách thức cao với 18 tín chỉ nhưng hoàn toàn khả thi nếu tối ưu hóa số môn điểm A!
+          </p>
+</div>
+</div>
+</div>
+<!-- Suggested Letter Grade Combinations -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">recommend</span>
+<span class="font-title-md text-title-md text-on-surface">Tổ hợp môn gợi ý</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Chuẩn tín chỉ HUTECH</span>
+</div>
+<!-- Option Card A: Safe / Balanced -->
+<div class="flex flex-col p-space-md rounded-lg bg-surface-container shadow-md transition-all active:scale-[0.99]">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-md text-label-md font-bold">Phương án 1</span>
+<span class="font-title-md text-title-md text-on-surface">Cân bằng &amp; An toàn 🛡️</span>
+</div>
+<span class="font-label-md text-label-md text-secondary font-bold">GPA kỳ: 3.75</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+          Phân bổ 4 môn hạt giống đạt A, 2 môn khó giữ mức an toàn B+.
+        </p>
+<!-- Grade Badges Row -->
+<div class="flex items-center gap-2 flex-wrap">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-container-high">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-lg text-label-lg text-on-surface">4 Môn A</span>
+<span class="font-body-sm text-body-sm text-secondary font-bold">(12 TC)</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-container-high">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-lg text-label-lg text-on-surface">2 Môn B+</span>
+<span class="font-body-sm text-body-sm text-primary font-bold">(6 TC)</span>
+</div>
+<div class="ml-auto flex items-center gap-1 text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>+0.08 Tích lũy</span>
+</div>
+</div>
+</div>
+<!-- Option Card B: Bold / Breakthrough -->
+<div class="flex flex-col p-space-md rounded-lg bg-surface-container shadow-md transition-all active:scale-[0.99]">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-md text-label-md font-bold">Phương án 2</span>
+<span class="font-title-md text-title-md text-on-surface">Bứt phá toàn diện ⚡</span>
+</div>
+<span class="font-label-md text-label-md text-primary font-bold">GPA kỳ: 3.83</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">
+          Tối đa hóa học bổng khuyến khích: 5 môn đạt điểm tuyệt đối A, 1 môn B.
+        </p>
+<!-- Grade Badges Row -->
+<div class="flex items-center gap-2 flex-wrap">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-container-high">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-lg text-label-lg text-on-surface">5 Môn A</span>
+<span class="font-body-sm text-body-sm text-secondary font-bold">(15 TC)</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-container-high">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-lg text-label-lg text-on-surface">1 Môn B</span>
+<span class="font-body-sm text-body-sm text-tertiary font-bold">(3 TC)</span>
+</div>
+<div class="ml-auto flex items-center gap-1 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span>+0.12 Tích lũy</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Flex Studio & Meme Story Creator Banner -->
+<div class="relative overflow-hidden rounded-lg bg-gradient-to-r from-primary-container via-surface-container-high to-surface-container p-space-md shadow-xl mt-space-xs">
+<!-- Glow ambient background -->
+<div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-secondary/20 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex items-center justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1 mb-1">
+<span class="font-label-md text-label-md px-2 py-0.5 rounded-full bg-surface-container-lowest/80 text-secondary uppercase font-bold tracking-wider">Flex Studio</span>
+<span class="text-xs">📸</span>
+</div>
+<h2 class="font-title-md text-title-md text-on-primary-container font-bold leading-tight truncate">
+            Xuất thẻ Flex &amp; Meme Story
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-1">
+            Khoe mục tiêu điểm cực chất lên Instagram &amp; TikTok
+          </p>
+</div>
+<button class="shrink-0 flex items-center gap-1 px-4 py-2.5 rounded-full bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-[0_0_16px_rgba(208,188,255,0.5)] hover:scale-105 active:scale-95 transition-all">
+<span>Flex ngay</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initFlexCalculator() {
+    const slider = document.getElementById('targetSlider');
+    const sliderText = document.getElementById('sliderValueText');
+    const requiredGpa = document.getElementById('requiredGpaDisplay');
+    const rankPill = document.getElementById('targetRankPill');
+    const presetButtons = document.querySelectorAll('.preset-chip');
+    const nextSemElem = document.getElementById('nextSemCredits');
+    const btnMinus = document.getElementById('btnCreditMinus');
+    const btnPlus = document.getElementById('btnCreditPlus');
+
+    let currentAccumulatedGpa = 3.15;
+    let earnedCredits = 85;
+    let nextSemCredits = 18;
+
+    function recalculate(targetGpa) {
+      // Formula: ((Target * (Earned + Next)) - (Current * Earned)) / Next
+      const totalFutureCredits = earnedCredits + nextSemCredits;
+      const neededPoints = (targetGpa * totalFutureCredits) - (currentAccumulatedGpa * earnedCredits);
+      let semGpa = neededPoints / nextSemCredits;
+
+      if (semGpa > 4.0) {
+        semGpa = 4.0;
+        requiredGpa.textContent = "> 4.0 (Khó)";
+      } else if (semGpa < 0) {
+        semGpa = 0;
+        requiredGpa.textContent = "Đạt mục tiêu!";
+      } else {
+        requiredGpa.textContent = semGpa.toFixed(2);
+      }
+
+      sliderText.textContent = parseFloat(targetGpa).toFixed(2);
+
+      // Update pill classification
+      if (targetGpa >= 3.6) {
+        rankPill.textContent = "Bằng Xuất Sắc 💎";
+        rankPill.className = "px-2.5 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-md text-label-md font-bold uppercase tracking-wider";
+      } else if (targetGpa >= 3.2) {
+        rankPill.textContent = "Bằng Giỏi 🏆";
+        rankPill.className = "px-2.5 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-md text-label-md font-bold uppercase tracking-wider";
+      } else {
+        rankPill.textContent = "Bằng Khá 🛡️";
+        rankPill.className = "px-2.5 py-0.5 rounded-full bg-tertiary-container/20 text-tertiary font-label-md text-label-md font-bold uppercase tracking-wider";
+      }
+    }
+
+    if (slider) {
+      slider.addEventListener('input', function(e) {
+        const val = parseFloat(e.target.value);
+        recalculate(val);
+
+        // Update chips visual state
+        presetButtons.forEach(btn => {
+          const btnVal = parseFloat(btn.dataset.val);
+          if (Math.abs(btnVal - val) < 0.04) {
+            btn.className = "preset-chip active-preset flex-1 py-1.5 rounded-full bg-primary/20 text-primary font-label-md text-label-md transition-all active:scale-95 text-center font-bold shadow-[0_0_10px_rgba(208,188,255,0.3)]";
+          } else {
+            btn.className = "preset-chip flex-1 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all active:scale-95 text-center";
+          }
+        });
+      });
+    }
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const val = parseFloat(this.dataset.val);
+        if (slider) {
+          slider.value = val;
+          slider.dispatchEvent(new Event('input'));
+        }
+      });
+    });
+
+    if (btnMinus && btnPlus && nextSemElem) {
+      btnMinus.addEventListener('click', () => {
+        if (nextSemCredits > 6) {
+          nextSemCredits -= 3;
+          nextSemElem.innerHTML = nextSemCredits + ' <span class="font-label-md text-label-md font-normal text-on-surface-variant">TC</span>';
+          recalculate(parseFloat(slider.value));
+        }
+      });
+
+      btnPlus.addEventListener('click', () => {
+        if (nextSemCredits < 27) {
+          nextSemCredits += 3;
+          nextSemElem.innerHTML = nextSemCredits + ' <span class="font-label-md text-label-md font-normal text-on-surface-variant">TC</span>';
+          recalculate(parseFloat(slider.value));
+        }
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container-lowest/85 backdrop-blur-2xl shadow-[0_-8px_32px_rgba(0,0,0,0.6)]" data-active-classes="text-primary font-bold drop-shadow-[0_0_12px_rgba(208,188,255,0.7)]"><div class="flex items-center justify-around h-20 px-space-xs"><a class="relative flex flex-col items-center justify-center min-w-[70px] min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="tinh-gpa" href="#"><span class="material-symbols-outlined text-[24px]">calculate</span><span class="font-label-md text-label-md mt-space-xs tracking-tight">Tính GPA</span></a><a class="relative flex flex-col items-center justify-center min-w-[70px] min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="hoc-cai-thien" href="#"><span class="material-symbols-outlined text-[24px]">trending_up</span><span class="font-label-md text-label-md mt-space-xs tracking-tight">Học cải thiện</span></a><a class="relative flex flex-col items-center justify-center min-w-[70px] min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="flex-studio" href="#"><span class="absolute -top-1 right-2 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-primary to-secondary text-surface-container-lowest font-label-md text-[9px] uppercase tracking-wider animate-pulse">HOT</span><span class="material-symbols-outlined text-[24px]">auto_awesome</span><span class="font-label-md text-label-md mt-space-xs tracking-tight">Flex Studio</span></a><a class="relative flex flex-col items-center justify-center min-w-[70px] min-h-[48px] py-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="lich-thi" href="#"><span class="material-symbols-outlined text-[24px]">calendar_month</span><span class="font-label-md text-label-md mt-space-xs tracking-tight">Lịch thi</span></a></div></nav></body></html>

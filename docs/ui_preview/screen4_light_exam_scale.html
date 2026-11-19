@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Public+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#6366f1",
+        "primary-dark": "#4f46e5",
+        "primary-light": "#e0e7ff",
+        "background-light": "#f8fafc",
+        "background-dark": "#101122",
+        "surface": "#ffffff",
+        "card": "#ffffff",
+      },
+      fontFamily: {
+        "display": ["Public Sans", "Plus Jakarta Sans", "sans-serif"],
+        "headline": ["Plus Jakarta Sans", "Public Sans", "sans-serif"],
+        "body": ["Plus Jakarta Sans", "Public Sans", "sans-serif"]
+      },
+      borderRadius: { "DEFAULT": "1rem", "lg": "1.5rem", "xl": "2rem", "full": "9999px" },
+    },
+  }
+};</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style></head><body class="bg-slate-50 text-slate-900 font-body flex flex-col min-h-screen selection:bg-indigo-100 selection:text-indigo-900 antialiased"><!-- Top App Bar / Header -->
+<header class="fixed top-0 w-full z-50 pt-safe bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.03)]"><div class="h-16 px-4 flex items-center justify-between"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">bolt</span></div><span class="font-headline font-bold text-lg text-slate-900 tracking-tight">Lịch Thi</span></div><div class="flex items-center gap-1"><button aria-label="Thông báo" class="relative w-10 h-10 flex items-center justify-center rounded-full text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-sky-500 ring-2 ring-white"></span></button><button aria-label="Hồ sơ sinh viên" class="w-10 h-10 flex items-center justify-center"><div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-[18px]">person</span></div></button></div></div></header><!-- Main Content Area -->
+<main class="flex-1 flex flex-col relative w-full pt-20 pb-28 px-4 max-w-lg mx-auto"><div class="flex flex-col w-full space-y-4">
+<!-- 1. Header & Quick Action Button -->
+<div class="flex items-center justify-between pt-1">
+<div>
+<span class="inline-block text-[11px] font-bold tracking-wider uppercase text-slate-500">
+        FlexGPA Calendar &amp; Rules
+      </span>
+<h1 class="text-xl font-headline font-extrabold text-slate-900 tracking-tight flex items-center gap-1.5 mt-0.5">
+<span>⏰</span> Lịch Thi &amp; Cấu Hình Trường
+      </h1>
+</div>
+<button class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm hover:shadow transition-all flex items-center gap-1 shrink-0 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>+ Thêm lịch thi / Đồ án</span>
+</button>
+</div>
+<!-- 2. UI Theme Mode & Grading Weight Options Card -->
+<div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-indigo-600">palette</span>
+<span class="text-xs font-bold uppercase tracking-wider text-slate-800">Giao diện ứng dụng</span>
+</div>
+<!-- Segmented Control -->
+<div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1 self-start sm:self-auto border border-slate-200/60">
+<button class="bg-white text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1 border border-indigo-100" type="button">
+<span>☀️</span>
+<span>Sáng (Mặc định)</span>
+</button>
+<button class="text-slate-600 hover:text-slate-900 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1" type="button">
+<span>🌙</span>
+<span>Tối (Cyber Neon)</span>
+</button>
+<button class="text-slate-600 hover:text-slate-900 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1" type="button">
+<span>📱</span>
+<span>Hệ thống</span>
+</button>
+</div>
+</div>
+<!-- Weight Ratio Callout -->
+<div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-start gap-2.5">
+<span class="text-base leading-none mt-0.5">⚖️</span>
+<div class="flex-1 min-w-0">
+<p class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+<span>Tỷ lệ điểm mặc định (HUTECH)</span>
+<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-emerald-200">Chuẩn</span>
+</p>
+<p class="text-[12px] text-slate-600 leading-relaxed mt-0.5">
+          50% Quá trình - 50% Cuối kỳ (Cho phép đổi tỷ lệ 40-60, 30-70 hoặc nhập thẳng điểm tổng kết hệ 10).
+        </p>
+</div>
+</div>
+</div>
+<!-- 3. Home Screen Widget Preview & Countdown Hero Card -->
+<div class="relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm overflow-hidden">
+<!-- Ambient Glow Accents -->
+<div class="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-indigo-100/60 blur-2xl pointer-events-none"></div>
+<div class="absolute -bottom-16 -left-16 w-40 h-40 rounded-full bg-sky-100/60 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 space-y-3.5">
+<!-- Badge Widget Preview -->
+<div class="flex items-center justify-between">
+<div class="inline-flex items-center gap-1.5 bg-indigo-50 border border-indigo-100/80 px-2.5 py-1 rounded-full">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
+</span>
+<span class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-700">
+            Preview Widget Màn Hình Chính (iOS &amp; Live Activity)
+          </span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-slate-400">widgets</span>
+</div>
+<!-- Countdown Display Card -->
+<div class="bg-indigo-50/70 border border-indigo-100/90 rounded-2xl p-4 text-center shadow-[inset_0_1px_2px_rgba(99,102,241,0.06)] space-y-1">
+<span class="text-[10px] uppercase font-bold tracking-widest text-slate-500 block">
+          Còn lại trước giờ G
+        </span>
+<div class="text-2xl font-extrabold tracking-tight text-indigo-900 py-0.5 flex justify-center items-center gap-1.5" id="countdown-clock">
+<span class="bg-white border border-indigo-100 px-2.5 py-1 rounded-xl shadow-sm">02<span class="text-[11px] font-semibold text-slate-500 ml-1">NGÀY</span></span>
+<span class="text-indigo-400 font-bold">:</span>
+<span class="bg-white border border-indigo-100 px-2.5 py-1 rounded-xl shadow-sm">14<span class="text-[11px] font-semibold text-slate-500 ml-1">GIỜ</span></span>
+<span class="text-indigo-400 font-bold">:</span>
+<span class="bg-white border border-indigo-100 px-2.5 py-1 rounded-xl shadow-sm">35<span class="text-[11px] font-semibold text-slate-500 ml-1">PHÚT</span></span>
+</div>
+</div>
+<!-- Subject & Metadata -->
+<div>
+<div class="flex items-center gap-2 mb-1 flex-wrap">
+<h2 class="text-base font-bold text-slate-900 tracking-tight">
+            Lập trình trên thiết bị di động
+          </h2>
+<span class="bg-slate-100 text-slate-600 border border-slate-200/80 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+            3 TC • Mã HP: CNT302
+          </span>
+</div>
+</div>
+<!-- 3 Info Pills -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+<div class="flex items-center gap-2 bg-slate-50 border border-slate-200/70 px-3 py-2 rounded-xl text-slate-800 text-xs font-semibold">
+<span class="material-symbols-outlined text-[18px] text-indigo-600 shrink-0">calendar_clock</span>
+<span class="truncate">22/11 • 07:30 Sáng</span>
+</div>
+<div class="flex items-center gap-2 bg-slate-50 border border-slate-200/70 px-3 py-2 rounded-xl text-slate-800 text-xs font-semibold">
+<span class="material-symbols-outlined text-[18px] text-sky-600 shrink-0">location_on</span>
+<span class="truncate">Khu E - Phòng E1.08.04</span>
+</div>
+<div class="flex items-center gap-2 bg-slate-50 border border-slate-200/70 px-3 py-2 rounded-xl text-slate-800 text-xs font-semibold">
+<span class="material-symbols-outlined text-[18px] text-amber-600 shrink-0">laptop_chromebook</span>
+<span class="truncate">Báo cáo Đồ án &amp; Demo App</span>
+</div>
+</div>
+<!-- Notification Settings & Sync Action -->
+<div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-100 mt-1">
+<div class="flex items-center gap-2.5">
+<button aria-checked="true" class="w-10 h-6 bg-indigo-600 rounded-full relative p-0.5 flex items-center transition-colors shrink-0" role="switch" type="button">
+<span class="w-5 h-5 bg-white rounded-full shadow-md transform translate-x-4 transition-transform"></span>
+</button>
+<div class="text-xs">
+<span class="font-bold text-slate-800 block">🔔 Nhắc lịch tự động</span>
+<span class="text-[11px] text-slate-500">Trước 3 ngày, 1 ngày, 2 giờ</span>
+</div>
+</div>
+<button class="bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[17px] text-indigo-600">sync</span>
+<span>Đồng bộ Apple / Google Calendar</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 4. Upcoming Deadlines Timeline -->
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+<span>⏳</span> Hạn Chót Sắp Đến <span class="text-xs font-normal text-slate-500">(2 sự kiện)</span>
+</h3>
+<span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 cursor-pointer hover:underline">Xem tất cả</span>
+</div>
+<!-- Item 1: Amber Priority Card -->
+<div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm flex flex-col gap-2 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-500"></div>
+<div class="flex items-start justify-between gap-2 pl-2">
+<div class="space-y-1">
+<div class="flex items-center gap-2 flex-wrap">
+<h4 class="text-sm font-bold text-slate-900 tracking-tight">
+              Nộp bản AAB Closed Testing Google Play
+            </h4>
+<span class="bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+              Đồ án 10đ 🔥
+            </span>
+</div>
+<div class="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+<span class="flex items-center gap-1 font-semibold text-amber-600">
+<span class="material-symbols-outlined text-[15px]">timer</span>
+              Còn 3 ngày • 23:59 ngày 24/11
+            </span>
+<span>•</span>
+<span>Trọng số 30% GK</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors flex items-center justify-center shrink-0 border border-slate-200" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Teal Exam Card -->
+<div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm flex flex-col gap-2 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-sky-500"></div>
+<div class="flex items-start justify-between gap-2 pl-2">
+<div class="space-y-1">
+<div class="flex items-center gap-2 flex-wrap">
+<h4 class="text-sm font-bold text-slate-900 tracking-tight">
+              Thi cuối kỳ: Bảo mật thông tin
+            </h4>
+<span class="bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+              Trọng số 50% CK
+            </span>
+</div>
+<div class="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+<span class="flex items-center gap-1 font-semibold text-sky-600">
+<span class="material-symbols-outlined text-[15px]">event</span>
+              Còn 6 ngày • Ca thi 13:30
+            </span>
+<span>•</span>
+<span>Phòng B.04.02</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors flex items-center justify-center shrink-0 border border-slate-200" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 5. University Grading Scale Preset Card -->
+<div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="text-xl">🎓</span>
+<h3 class="text-sm sm:text-base font-bold text-slate-900">
+          Thang Điểm Quy Đổi Chuẩn Theo Trường
+        </h3>
+</div>
+<span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">Điều 15 HUTECH</span>
+</div>
+<!-- Horizontal Scrolling Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+<button class="bg-indigo-600 text-white rounded-full px-3.5 py-1.5 text-xs font-semibold shrink-0 shadow-sm flex items-center gap-1" type="button">
+<span>✅</span> HUTECH (Mặc định)
+      </button>
+<button class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-medium shrink-0 transition-colors" type="button">
+        IUH / HUIT / VLU
+      </button>
+<button class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-medium shrink-0 transition-colors" type="button">
+        HCMUTE / VNU (Có A+)
+      </button>
+<button class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-medium shrink-0 transition-colors" type="button">
+        UEH
+      </button>
+<button class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-medium shrink-0 transition-colors" type="button">
+        ĐHQG-HCM / TDTU
+      </button>
+<button class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-medium shrink-0 transition-colors flex items-center gap-1" type="button">
+<span>⚙️</span> Tùy chỉnh
+      </button>
+</div>
+<!-- 3x3 Conversion Grid (HUTECH Standard Article 15) -->
+<div class="grid grid-cols-3 gap-2 pt-1">
+<!-- 1. A -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-emerald-600">A (4.0)</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">8.5 – 10.0</span>
+</div>
+<!-- 2. B+ -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-sky-600">B+ (3.5)</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">7.8 – 8.4</span>
+</div>
+<!-- 3. B -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-sky-600">B (3.0)</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">7.0 – 7.7</span>
+</div>
+<!-- 4. C+ -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-indigo-600">C+ (2.5)</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">6.3 – 6.9</span>
+</div>
+<!-- 5. C -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-slate-800">C (2.0)</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">5.5 – 6.2</span>
+</div>
+<!-- 6. D+ -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-amber-600">D+ (1.5) ⚠️</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">4.8 – 5.4</span>
+</div>
+<!-- 7. D -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-amber-600">D (1.0) ⚠️</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">4.0 – 4.7</span>
+</div>
+<!-- 8. F+ -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-rose-600">F+ (0.5) ❌</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">3.0 – 3.9</span>
+</div>
+<!-- 9. F -->
+<div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 text-center flex flex-col justify-center items-center shadow-xs">
+<span class="text-sm font-extrabold text-rose-600">F (0.0) ❌</span>
+<span class="text-[11px] font-semibold text-slate-500 mt-0.5">0.0 – 2.9</span>
+</div>
+</div>
+<!-- Toggle Rounding Rule Row -->
+<div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between gap-3 pt-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-indigo-600">rule</span>
+<span class="text-xs font-semibold text-slate-800">Làm tròn điểm thành phần đến 0.5 (Chuẩn Điều 15 HUTECH)</span>
+</div>
+<button aria-checked="true" class="w-10 h-6 bg-indigo-600 rounded-full relative p-0.5 flex items-center transition-colors shrink-0" role="switch" type="button">
+<span class="w-5 h-5 bg-white rounded-full shadow-md transform translate-x-4 transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  (function initExamCountdown() {
+    const clockEl = document.getElementById('countdown-clock');
+    if (!clockEl) return;
+    
+    let targetTime = Date.now() + (2 * 24 * 3600 + 14 * 3600 + 35 * 60) * 1000;
+
+    function update() {
+      const remaining = Math.max(0, targetTime - Date.now());
+      const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((remaining / (1000 * 60)) % 60);
+
+      const dStr = String(days).padStart(2, '0');
+      const hStr = String(hours).padStart(2, '0');
+      const mStr = String(minutes).padStart(2, '0');
+
+      clockEl.innerHTML = `
+        <span class="bg-white border border-indigo-100 px-2.5 py-1 rounded-xl shadow-sm">${dStr}<span class="text-[11px] font-semibold text-slate-500 ml-1">NGÀY</span></span>
+        <span class="text-indigo-400 font-bold">:</span>
+        <span class="bg-white border border-indigo-100 px-2.5 py-1 rounded-xl shadow-sm">${hStr}<span class="text-[11px] font-semibold text-slate-500 ml-1">GIỜ</span></span>
+        <span class="text-indigo-400 font-bold">:</span>
+        <span class="bg-white border border-indigo-100 px-2.5 py-1 rounded-xl shadow-sm">${mStr}<span class="text-[11px] font-semibold text-slate-500 ml-1">PHÚT</span></span>
+      `;
+    }
+
+    const timer = setInterval(update, 60000);
+  })();
+</script></main><!-- Bottom navigation bar -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-2px_10px_rgba(0,0,0,0.03)]"><div class="flex justify-around items-center h-16 px-2 max-w-lg mx-auto"><a class="flex flex-col items-center justify-center gap-1 min-w-[56px] py-1 text-slate-500 hover:text-slate-900 transition-colors" data-path="tinh-gpa" href="#"><span class="material-symbols-outlined text-[23px]">calculate</span><span class="text-[11px] font-semibold tracking-tight">Tính GPA</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[56px] py-1 text-slate-500 hover:text-slate-900 transition-colors" data-path="hoc-cai-thien" href="#"><span class="material-symbols-outlined text-[23px]">trending_up</span><span class="text-[11px] font-semibold tracking-tight">Cải thiện</span></a><a class="relative flex flex-col items-center justify-center gap-1 min-w-[56px] py-1 text-slate-500 hover:text-slate-900 transition-colors" data-path="flex-studio" href="#"><span class="absolute -top-1.5 right-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-extrabold uppercase leading-none shadow-sm">HOT</span><span class="material-symbols-outlined text-[23px]">auto_awesome</span><span class="text-[11px] font-semibold tracking-tight">Flex Studio</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[56px] py-1 text-indigo-600 transition-colors" data-path="lich-thi" href="#"><span class="material-symbols-outlined text-[23px]">calendar_month</span><span class="text-[11px] font-bold tracking-tight">Lịch thi</span></a></div></nav></body></html>
