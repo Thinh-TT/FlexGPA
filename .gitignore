@@ -1,0 +1,97 @@
+# ==============================================================================
+# FlexGPA — .gitignore (Flutter + Android + iOS + Secrets + Windows/IDE)
+# ==============================================================================
+
+# --- Secrets, Keystores & Environment Files (NEVER COMMIT) ---
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+android/key.properties
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# --- Flutter / Dart ---
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+coverage/
+doc/api/
+*.log
+app.*.symbols
+app.*.map.json
+*.apk
+*.aab
+*.ipa
+
+# --- Android / Gradle ---
+android/.gradle/
+android/local.properties
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/**/generated_plugin_registrant.java
+**/android/gradle-wrapper.jar
+**/android/.cxx/
+
+# --- iOS / macOS / Xcode ---
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/app.flx
+ios/Flutter/app.zip
+ios/Flutter/flutter_assets/
+ios/Flutter/flutter_export_environment.sh
+ios/ServiceDefinitions.json
+ios/Runner/GeneratedPluginRegistrant.*
+**/ios/**/*.mode1v3
+**/ios/**/*.mode2v3
+**/ios/**/*.moved-aside
+**/ios/**/*.pbxuser
+**/ios/**/*.perspectivev3
+**/ios/**/*sync/
+**/ios/**/.sconsign.dblite
+**/ios/**/.tags*
+**/ios/**/.vagrant/
+**/ios/**/DerivedData/
+**/ios/**/Icon?
+**/ios/**/Pods/
+**/ios/**/.symlinks/
+**/ios/**/profile
+**/ios/**/xcuserdata
+**/ios/.generated/
+**/ios/Flutter/.last_build_id
+
+# --- Windows / Linux / Web generated ephemeral ---
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+macos/Flutter/ephemeral/
+
+# --- IDE & Editor ---
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.atom/
+
+# --- OS Junk ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
