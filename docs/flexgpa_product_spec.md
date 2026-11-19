@@ -35,11 +35,11 @@ Không làm một "bảng tính Excel trên điện thoại" nhàm chán, **Flex
 * **Chế độ nhập điểm học phần linh hoạt (Người dùng tự do chuyển đổi trên từng môn hoặc toàn học kỳ):**
   1. **Chế độ Điểm thành phần & Tỷ lệ trọng số:**
      * Sinh viên nhập **Điểm quá trình (50%)** và **Điểm thi kết thúc học phần (50%)**.
-     * Hỗ trợ đổi nhanh tỷ lệ trọng số cho các môn đặc thù: `50% - 50% (Mặc định HUTECH)`, `30% - 70%`, `40% - 60%`, hoặc tùy chỉnh tỷ lệ `%`.
+     * Hỗ trợ đổi nhanh tỷ lệ trọng số cho các môn đặc thù: `50% - 50%` (phổ biến tại HUTECH), `30% - 70%`, `40% - 60%`, hoặc tùy chỉnh tỷ lệ `%`.
      * **Quy tắc làm tròn chuẩn Điều 15 HUTECH:** Điểm đánh giá quá trình, điểm thi kết thúc học phần, thực hành, đồ án được chấm theo thang điểm 10 (từ `0` đến `10`), làm tròn đến `0.5` (có công tắc bật/tắt linh hoạt).
      * Công thức tính điểm tổng kết học phần hệ 10:
        $$D_{10} = D_{\text{QT}} \times w_{\text{QT}} + D_{\text{CK}} \times w_{\text{CK}}$$
-       *(Với mặc định HUTECH $w_{\text{QT}} = 0.5, w_{\text{CK}} = 0.5$)*.
+       *(Ví dụ với tỷ lệ của HUTECH $w_{\text{QT}} = 0.5, w_{\text{CK}} = 0.5$)*.
   2. **Chế độ Nhập thẳng Điểm cuối học phần (Tổng kết hệ 10):**
      * Dành cho sinh viên đã biết sẵn điểm tổng kết môn hệ 10 trên cổng đào tạo, chỉ cần gõ 1 con số duy nhất để quy đổi tức thì sang điểm chữ và hệ 4.0.
 
@@ -83,7 +83,7 @@ Không làm một "bảng tính Excel trên điện thoại" nhàm chán, **Flex
 
 ```mermaid
 flowchart TD
-    Start(["Mở ứng dụng FlexGPA (Light Mode Mặc định • Không cần đăng nhập)"]) --> Setup["Chọn Trường Đại Học (Mặc định: HUTECH - Tỷ lệ 50/50)"]
+    Start(["Mở ứng dụng FlexGPA (Light Mode Mặc định • Không cần đăng nhập)"]) --> Setup["Chọn Trường Đại Học / Thang Điểm<br/>(Để trống — Người dùng tự chọn Preset hoặc Tùy chỉnh)"]
     Setup --> ModeSelect{"Chọn chế độ sử dụng"}
 
     %% Nhánh 1: Đa số người dùng (Fast-Track)
@@ -91,11 +91,11 @@ flowchart TD
 
     QuickInput --> QuickAction{"Chọn kịch bản tính toán"}
     QuickAction -->|"Kịch bản A: Lên kế hoạch kỳ tới"| TargetSim["Đề xuất Chiến lược Điểm kỳ tới<br/>(Kéo thanh GPA mục tiêu -> Gợi ý tổ hợp A, B+, B)"]
-    QuickAction -->|"Kịch bản B: Trường chưa cập nhật GPA"| CurrentCalc["Tính điểm Kỳ hiện tại & Tổng mới<br/>(Chọn Nhập thành phần 50/50 hoặc Nhập thẳng điểm cuối kỳ)"]
+    QuickAction -->|"Kịch bản B: Trường chưa cập nhật GPA"| CurrentCalc["Tính điểm Kỳ hiện tại & Tổng mới<br/>(Chọn Nhập điểm thành phần hoặc Nhập thẳng điểm cuối kỳ)"]
 
     %% Nhánh 2: Chuyên sâu (Deep-Track)
     ModeSelect -->|"Chuyên sâu (20%): Chi tiết & Học lại"| DetailInput["Quản lý chi tiết Môn học / Học kỳ<br/>(Hoặc chỉ nhập các môn điểm thấp D, D+, C, C+)"]
-    DetailInput --> RetakeSim["Đề xuất Môn Học Cải Thiện Hiệu Quả Cao<br/>(Ưu tiên lọc môn D, D+ HUTECH có độ bật GPA cao nhất)"]
+    DetailInput --> RetakeSim["Đề xuất Môn Học Cải Thiện Hiệu Quả Cao<br/>(Ưu tiên lọc môn D, D+ đạt có điều kiện có độ bật GPA cao nhất)"]
 
     %% Hội tụ về Tính năng chủ chốt: FlexGPA Studio (Kế thừa ngữ cảnh & dữ liệu)
     TargetSim -->|"Truyền GPA mục tiêu & Tổ hợp điểm"| Studio["FLEXGPA STUDIO (Tính năng chủ chốt)<br/>Tự động gợi ý Layout thẻ + Meme/Sticker theo ngữ cảnh & kết quả"]
@@ -211,6 +211,6 @@ Cả **3 nhánh tính toán** ở Nhóm 1 & 2 đều đi thẳng vào **FlexGPA 
 
 | Giai đoạn | Mục tiêu trọng tâm | Phạm vi tính năng (Scope) | Hành động trên Google Play & Marketing |
 | :--- | :--- | :--- | :--- |
-| **Phase 1: Core MVP (Tuần 1 – Tuần 2.5)** | Có bản build hoàn chỉnh, không lỗi để **bắt đầu đếm ngược 14 ngày Closed Testing** sớm nhất có thể. | - Giao diện Light Mode (mặc định) & Dark Mode.<br/>- Chọn thang điểm.<br/>- Chế độ Nhập nhanh 4 chỉ số (Chiến lược kỳ tới & Tính điểm kỳ hiện tại với 2 chế độ: Thành phần 50/50 & Nhập thẳng).<br/>- Đề xuất môn học cải thiện (`D`, `D+`).<br/>- Lịch thi & Local Notification cơ bản.<br/>- **FlexGPA Studio v1:** 3 mẫu thẻ cốt lõi + 15 sticker + xuất/chia sẻ ảnh. | - Tạo ứng dụng trên Google Play Console.<br/>- Upload bản `.aab` lên kênh **Closed Testing**.<br/>- Mời đủ **20–25 testers** (thành viên nhóm + bạn cùng lớp) cài đặt để kích hoạt đồng hồ 14 ngày. |
+| **Phase 1: Core MVP (Tuần 1 – Tuần 2.5)** | Có bản build hoàn chỉnh, không lỗi để **bắt đầu đếm ngược 14 ngày Closed Testing** sớm nhất có thể. | - Giao diện Light Mode (mặc định) & Dark Mode.<br/>- Chọn thang điểm (**để trống lúc mới mở để người dùng tự chọn 1 trong 5 Preset hoặc Custom Scale**).<br/>- Chế độ Nhập nhanh 4 chỉ số (Chiến lược kỳ tới & Tính điểm kỳ hiện tại với 2 chế độ: Điểm thành phần & Nhập thẳng).<br/>- Đề xuất môn học cải thiện (`D`, `D+`).<br/>- Lịch thi & Local Notification cơ bản.<br/>- **FlexGPA Studio v1:** 3 mẫu thẻ cốt lõi + 15 sticker + xuất/chia sẻ ảnh. | - Tạo ứng dụng trên Google Play Console.<br/>- Upload bản `.aab` lên kênh **Closed Testing**.<br/>- Mời đủ **20–25 testers** (thành viên nhóm + bạn cùng lớp) cài đặt để kích hoạt đồng hồ 14 ngày. |
 | **Phase 2: Trau chuốt Studio & Bắt Trend (Tuần 3 – Tuần 4.5)** | Biến thời gian chờ 14 ngày thành thời gian nâng cấp "Vũ khí Viral" và hoàn thiện trải nghiệm. | - Nâng cấp **FlexGPA Studio v2:** Bổ sung thêm các mẫu thẻ mới, bộ Sticker/Meme bắt trend sinh viên GENZ.<br/>- Tích hợp **Android Photo Picker** để chèn ảnh cá nhân.<br/>- Hoàn thiện **Home Screen Widget** đếm ngược lịch thi. | - Đẩy các bản cập nhật (`v1.0.2`, `v1.0.3`) lên kênh Closed Testing mỗi 3–4 ngày.<br/>- Chuẩn bị bộ ảnh Screenshot Store Listing (cả Light Mode & Dark Mode). |
 | **Phase 3: Publish Production & Bùng nổ Viral (Tuần 5 trở đi)** | **Cầm chắc 8 điểm** ngay khi duyệt Production và kích hoạt chiến dịch đạt **>1.000 lượt tải (10 điểm)**. | - Cập nhật **Pack Sticker/Meme theo mùa** (Mùa ôn thi, Mùa trả điểm, Mùa đăng ký học phần). | - Bấm **Apply for Production** ngay khi đủ 14 ngày.<br/>- Tung loạt bài seeding ảnh thẻ điểm/meme xuất từ FlexGPA vào các Group/Confessions/Threads sinh viên HUTECH và các trường ĐH tại TP.HCM. |

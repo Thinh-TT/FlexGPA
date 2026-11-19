@@ -7,6 +7,8 @@
 
 ---
 
+> **Lưu ý triển khai:** Các ảnh UI Preview dưới đây đang minh họa dữ liệu mẫu sau khi người dùng đã chọn trường **HUTECH**. Khi cài đặt thực tế, ứng dụng **để trống trường/thang điểm lúc mới mở** để người dùng tự chọn 1 trong 5 Preset hoặc Tùy chỉnh (Custom).
+
 ## I. Bộ Giao Diện Chính: Light Mode (Theme Mặc Định)
 
 Người dùng có thể chuyển đổi nhanh giữa **☀️ Sáng (Mặc định)** và **🌙 Tối** ngay trên thanh Header của ứng dụng hoặc trong màn hình Cấu hình.
@@ -33,7 +35,7 @@ Người dùng có thể chuyển đổi nhanh giữa **☀️ Sáng (Mặc đ�
 * **Mã HTML/CSS tham chiếu:** [screen3_light_hot_calc_5050.html](./ui_preview/screen3_light_hot_calc_5050.html)
 * **Điểm nhấn thiết kế:**
   * **Thanh chuyển đổi 2 chế độ nhập điểm học phần linh hoạt:**
-    1. **`⚖️ Thành phần (50/50)` (Mặc định HUTECH):** Có dãy chip chọn nhanh tỷ lệ `✅ 50% QT - 50% CK (HUTECH)`, `30% - 70%`, `40% - 60%`. Hiển thị 2 ô nhập song song (*Điểm Quá trình 50% - Làm tròn 0.5* và *Điểm Thi Cuối kỳ 50%*) → Tự động tính điểm tổng kết hệ 10 và quy đổi sang điểm chữ hệ 4.
+    1. **`⚖️ Thành phần (50/50)` (ví dụ theo quy chế HUTECH trên ảnh mẫu):** Có dãy chip chọn nhanh tỷ lệ `50% - 50%`, `30% - 70%`, `40% - 60%`. Hiển thị 2 ô nhập song song (*Điểm Quá trình 50% - Làm tròn 0.5* và *Điểm Thi Cuối kỳ 50%*) → Tự động tính điểm tổng kết hệ 10 và quy đổi sang điểm chữ hệ 4.
     2. **`🎯 Nhập thẳng`:** Cho phép nhập trực tiếp 1 ô *Điểm tổng kết học phần (Thang điểm 10)* đối với các môn đã có điểm cuối cùng.
   * **Đề xuất Môn Học Cải Thiện (Đặc trị D / D+ HUTECH):** Tự động lọc các môn điểm `D` (`1.0`) và `D+` (`1.5`) đạt có điều kiện và xếp hạng ưu tiên môn học lại giúp tăng GPA tích lũy mạnh nhất (`+0.12`, `+0.07`).
 
