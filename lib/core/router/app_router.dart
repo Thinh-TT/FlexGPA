@@ -38,7 +38,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppConstants.routeCalcRetake,
                 name: 'calc-retake',
-                builder: (context, state) => const HotCalcRetakeScreen(),
+                builder: (context, state) => HotCalcRetakeScreen(
+                  section: state.uri.queryParameters['section'],
+                ),
               ),
             ],
           ),
