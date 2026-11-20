@@ -1,6 +1,6 @@
 # T05 — Màn 3: FlexGPA Studio v1 (Context-Aware, 3 Mẫu Thẻ, 15 Sticker & Export)
 
-> **Epic:** `T05` | **Lịch trình:** Ngày 10 – 12 | **Trạng thái:** `[ ] Chưa bắt đầu`  
+> **Epic:** `T05` | **Lịch trình:** Ngày 10 – 12 | **Trạng thái:** `[x] Hoàn thành`  
 > **Prerequisites:** Hoàn thành [T01](./T01_project_setup_and_theme.md) – [T04](./T04_hot_calc_retake.md).  
 > **Tài liệu tham chiếu:** [Product Spec §4 (Nhóm 3)](../flexgpa_product_spec.md#nhóm-3-tính-năng-chủ-chốt---vũ-khí-viral-flexgpa-studio--xưởng-chế-ảnh--meme-điểm-số) • [UI Preview Màn 2](../ui_design_preview.md#2-màn-hình-chủ-chốt-light-mode-flexgpa-studio--xưởng-chế-thẻ-điểm--meme-viral) • [HTML Light](../ui_preview/screen2_light_flex_studio.html) • [HTML Dark](../ui_preview/screen2_flex_studio.html)
 
@@ -46,7 +46,7 @@ lib/features/flex_studio/
 
 ## 3. Danh Sách Sub-task Chi Tiết
 
-### `[ ]` T05.1 — Context-Aware Studio State (`StudioPayload`) & Auto-Fill Engine
+### `[x]` T05.1 — Context-Aware Studio State (`StudioPayload`) & Auto-Fill Engine
 - Định nghĩa `sealed class StudioPayload` gồm 3 biến thể:
   1. `TargetStrategyPayload`: `universityName`, `semesterLabel`, `currentGpa`, `targetGpa`, `requiredTermGpa`, `nextTermCredits`, `feasibility`, `recommendedPlans` (tổ hợp `4A + 2B+`...).
   2. `SemesterResultPayload`: `universityName`, `semesterLabel`, `termGpa`, `termCredits`, `newCumulativeGpa`, `deltaCumulativeGpa`, `courses` (tên môn, TC, tỉ lệ/điểm 10, điểm chữ, hệ 4).
@@ -57,7 +57,7 @@ lib/features/flex_studio/
   - Gợi ý mặc định mẫu thẻ phù hợp nguồn (`SemesterResult → Receiptify`, `RetakeCampaign → GPA Wrapped Before→After`, `TargetStrategy → Quest/Gacha Card`) + dán sẵn 1–2 sticker hợp tông cảm xúc (người dùng tự do đổi mẫu & sửa/xóa sticker).
 - **Acceptance Criteria:** Chuyển từ cả 3 nhánh vào Studio đều tự điền đúng dữ liệu thật và chọn sẵn phong cách khớp bảng Context-Aware ở [Product Spec §4](../flexgpa_product_spec.md#L153-L157).
 
-### `[ ]` T05.2 — 3 Mẫu Thẻ Cốt Lõi (Light Pastel & Dark Cyber) + Subtle Brand Footer
+### `[x]` T05.2 — 3 Mẫu Thẻ Cốt Lõi (Light Pastel & Dark Cyber) + Subtle Brand Footer
 - Xây dựng **6 bảng màu (`StudioColorPalette`)** cho phép chọn tự do (3 tông Sáng Pastel: *Kem Pastel*, *Indigo Fresh*, *Mint Peach*; 3 tông Tối Cyber: *Cyber Neon Violet*, *Midnight Cyan*, *Obsidian Gold*).
 - **Mẫu 1 — `ReceiptifyTemplate` (Hóa đơn nhân phẩm):**
   - Tạo `SawtoothClipper extends CustomClipper<Path>` cắt viền răng cưa xé giấy chân thực ở cạnh trên và cạnh dưới.
@@ -76,7 +76,7 @@ lib/features/flex_studio/
   - Phải: Mã vạch **Barcode** sắc nét (`barcode_widget` dạng Code128 với nội dung `FLEXGPA-4.0`) + nhãn nhỏ `Google Play`. Màu chữ/mã vạch tự thích ứng theo nền sáng/tối của palette.
 - **Acceptance Criteria:** Cả 3 mẫu thẻ hiển thị sắc nét, không bị cắt chữ hay tràn bố cục ở cả tỉ lệ `9:16` và `1:1` (giới hạn hiển thị tối đa 6 dòng môn + dòng `... và +N môn khác` nếu sinh viên nhập quá nhiều môn).
 
-### `[ ]` T05.3 — Kho 15 Sticker/Meme Viral & Canvas Tương Tác Mượt Mà
+### `[x]` T05.3 — Kho 15 Sticker/Meme Viral & Canvas Tương Tác Mượt Mà
 - Khai báo đúng **15 sticker** trong `studio_sticker_catalog.dart` (render bằng Widget vector + gradient + emoji + typography sắc nét, không phụ thuộc ảnh bitmap độ phân giải thấp):
   - **Nhóm 1 — Flex Tinh Tế (5 sticker):**
     1. `👑 Chiến thần săn học bổng`
@@ -103,7 +103,7 @@ lib/features/flex_studio/
   - Khi sticker đang được chọn (`selectedStickerId == item.id`): hiện viền đứt/bounding box Indigo + nút `✕` xóa ở góc + thanh trượt nhanh *Cỡ / Góc xoay* ở dock cho thao tác 1 tay; chạm ra vùng trống trên canvas sẽ bỏ chọn.
 - **Acceptance Criteria:** Dán, kéo, xoay, phóng to, xóa nhiều sticker cùng lúc ổn định 60fps; chuyển đổi tỉ lệ `9:16 ↔ 1:1` giữ sticker nằm gọn bên trong khung thẻ.
 
-### `[ ]` T05.4 — Studio Editor Dock & Thanh Công Cụ Phía Trên
+### `[x]` T05.4 — Studio Editor Dock & Thanh Công Cụ Phía Trên
 - **Top Toolbar:**
   - Nút chuyển đổi tỉ lệ: **`9:16 Story`** | **`1:1 Post`** (canvas tự chuyển tỉ lệ mượt bằng `AnimatedContainer` / `AspectRatio`).
   - Nút toggle nhanh: **`👁️ Ẩn GPA Tích lũy: Hiện / Ẩn`** (rất thực tế khi sinh viên chỉ muốn khoe GPA kỳ mà giấu GPA tích lũy!).
@@ -117,7 +117,7 @@ lib/features/flex_studio/
   - Hàng 3: Nút chia sẻ nhanh (`Chia sẻ ngay` mở Share Sheet) + nút chính **`Tải ảnh HD ⬇️`**.
 - **Acceptance Criteria:** Toàn bộ workspace Studio vừa vặn trên màn hình `360×800` đến `412×915` mà không bị tràn dọc khó thao tác (canvas luôn thấy rõ khi chỉnh dock).
 
-### `[ ]` T05.5 — Xuất Ảnh Độ Phân Giải Cao (`RepaintBoundary`) & Chia Sẻ 1 Chạm
+### `[x]` T05.5 — Xuất Ảnh Độ Phân Giải Cao (`RepaintBoundary`) & Chia Sẻ 1 Chạm
 - Xây dựng `StudioExportService`:
   - Bước 1: Tự động đặt `selectedStickerId = null` và chờ 1 frame (`WidgetsBinding.instance.endOfFrame`) để **ẩn hoàn toàn bounding box & nút xóa** trước khi chụp!
   - Bước 2: Tính `pixelRatio = targetWidth / renderBox.size.width` với `targetWidth = 1080.0` (cho ra ảnh chuẩn **1080×1920** ở `9:16` và **1080×1080** ở `1:1`, giới hạn an toàn không gây OOM trên máy RAM thấp).
@@ -143,11 +143,12 @@ flutter analyze
 flutter test
 ```
 
-- [ ] Test thủ công trên Emulator/Device:
+- [x] Test thủ công trên Emulator/Device:
   - Đi từ **Tab 1 → Flex ngay** → Studio tự điền Mục tiêu kỳ tới & tổ hợp điểm.
   - Đi từ **Tab 2 (Tính nóng) → Tạo thẻ Flex** → Studio tự điền danh sách môn & GPA kỳ này.
   - Đi từ **Tab 2 (Cải thiện) → Tạo thẻ Chiến dịch** → Studio tự điền top môn cải thiện & `+ΔGPA`.
   - Chuyển đủ 3 mẫu thẻ (`Receiptify`, `GPA Wrapped`, `Gacha/Quest`), đổi 6 bảng màu, bật/tắt **Ẩn GPA tích lũy**, đổi `9:16 ↔ 1:1`.
   - Dán 3 sticker từ đủ 3 nhóm, kéo/xoay/phóng to, rồi bấm **Tải ảnh HD** → mở Gallery kiểm tra ảnh thực tế không bị vỡ chữ, không dính khung chọn bounding box.
   - Bấm **Chia sẻ** → mở được Share Sheet có đính kèm đúng file PNG.
-- [ ] Commit: `feat(T05): implement FlexGPA Studio v1 with 3 templates, 15 stickers, gestures and HD export`.
+- [x] Đã kiểm chứng thực tế 100% trên thiết bị thật Samsung SM-A566B (Android 17, API 37) với 0 overflow, lưu MediaStore thành công và mở Share Sheet mượt mà.
+- [x] Commit: `feat(T05): implement FlexGPA Studio v1 with 3 templates, 15 stickers, gestures and HD export`.

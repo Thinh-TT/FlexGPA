@@ -74,7 +74,7 @@ flowchart TD
 | `[x]` | **T02** | [T02_data_layer_and_grading_engine.md](./T02_data_layer_and_grading_engine.md) | SharedPreferences, Drift 5 bảng, 5 Preset + Custom Scale Engine, GPA Strategy & Retake ROI Engines + Unit Tests | 6 |
 | `[x]` | **T03** | [T03_home_quick_strategy.md](./T03_home_quick_strategy.md) | Chọn trường 1 chạm, Hero GPA Gauge, Nhập nhanh 4 chỉ số, Slider mục tiêu + 2 phương án tổ hợp điểm, Handoff Studio | 5 |
 | `[x]` | **T04** | [T04_hot_calc_retake.md](./T04_hot_calc_retake.md) | Tính nóng GPA kỳ này (Thành phần & Nhập thẳng), tính ngược điểm thi CK tối thiểu, ROI học cải thiện D/D+, Handoff Studio | 5 |
-| `[ ]` | **T05** | [T05_flex_studio_v1.md](./T05_flex_studio_v1.md) | Context-aware Auto-fill, 3 mẫu thẻ cốt lõi + Footer thương hiệu, 15 sticker kéo-thả-xoay-zoom, Export 9:16 & 1:1 + Share | 5 |
+| `[x]` | **T05** | [T05_flex_studio_v1.md](./T05_flex_studio_v1.md) | Context-aware Auto-fill, 3 mẫu thẻ cốt lõi + Footer thương hiệu, 15 sticker kéo-thả-xoay-zoom, Export 9:16 & 1:1 + Share | 5 |
 | `[ ]` | **T06** | [T06_exam_schedule_and_settings.md](./T06_exam_schedule_and_settings.md) | Chuyển Theme 3 chế độ, In-app Countdown, CRUD Lịch thi, Local Notification (3 ngày / 1 ngày / 2 giờ), 5 Presets + Custom Scale Editor | 5 |
 | `[ ]` | **T07** | [T07_qa_polish_and_closed_testing.md](./T07_qa_polish_and_closed_testing.md) | Widget tests hồi quy, kiểm thử Responsive & Dual Theme, App Icon/Splash, Keystore, Build `.aab`, Play Console 20–25 testers | 5 |
 
