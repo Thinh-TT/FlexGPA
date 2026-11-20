@@ -1,6 +1,6 @@
 # T03 — Onboarding 1 Chạm & Màn 1: Trang Chủ – Chiến Lược Điểm Kỳ Tới
 
-> **Epic:** `T03` | **Lịch trình:** Ngày 5 – 6 | **Trạng thái:** `[ ] Chưa bắt đầu`  
+> **Epic:** `T03` | **Lịch trình:** Ngày 5 – 6 | **Trạng thái:** `[x] Hoàn thành`  
 > **Prerequisites:** Hoàn thành [T01](./T01_project_setup_and_theme.md) & [T02](./T02_data_layer_and_grading_engine.md).  
 > **Tài liệu tham chiếu:** [Product Spec §3, §4 (Trường hợp 1.1)](../flexgpa_product_spec.md) • [UI Preview Màn 1](../ui_design_preview.md#1-màn-hình-trang-chủ-light-mode-nhập-nhanh-4-chỉ-số--chiến-lược-điểm-kỳ-tới) • [HTML Light](../ui_preview/screen1_light_home_strategy.html) • [HTML Dark](../ui_preview/screen1_home_strategy.html)
 
@@ -38,7 +38,7 @@ lib/features/
 
 ## 3. Danh Sách Sub-task Chi Tiết
 
-### `[ ]` T03.1 — Onboarding Chọn Trường 1 Chạm (Để Trống Mặc Định, Không Đăng Nhập)
+### `[x]` T03.1 — Onboarding Chọn Trường 1 Chạm (Để Trống Mặc Định, Không Đăng Nhập)
 - Khi `hasCompletedQuickSetup == false` (hoặc `activeScaleId == null`), mở Bottom Sheet / Dialog gọn nhẹ ngay khi vào Màn 1:
   - Tiêu đề chào thân thiện: *"Chọn quy chế trường của bạn để bắt đầu trong 10 giây"*.
   - Hiển thị danh sách **5 Preset đại học bình đẳng** (**không chọn sẵn / không highlight mặc định trường nào**, để trống cho người dùng tự chạm chọn) + nút **Tùy chỉnh (Custom)** (nếu chọn sẽ mở trình sửa Custom Scale ngay).
@@ -47,7 +47,7 @@ lib/features/
 - Hỗ trợ hiển thị sẵn 4 chỉ số mẫu có gắn nhãn dễ chỉnh để người dùng thấy ngay sức mạnh của app ngay lần mở đầu tiên, kèm nút **"Xóa / Nhập số của tôi"** hoặc chạm trực tiếp từng ô để sửa.
 - **Acceptance Criteria:** Lần đầu mở app không có trường nào bị chọn cứng sẵn; người dùng tự chọn trường chỉ với 1 chạm rồi vào thẳng Trang chủ; hoàn toàn không có màn hình đăng nhập/tạo tài khoản.
 
-### `[ ]` T03.2 — Home Header & Thanh Chọn Quy Chế Trường
+### `[x]` T03.2 — Home Header & Thanh Chọn Quy Chế Trường
 - Xây dựng `HomeHeaderSection` khớp [screen1_light_home_strategy.html](../ui_preview/screen1_light_home_strategy.html) và bản Dark Mode:
   - Dòng trên: Logo gradient `FlexGPA` + tagline *"Trợ lý Chiến lược GPA & Xưởng Flex Điểm"* bên trái; `ThemeTogglePill` (`☀️ Sáng | 🌙`) bên phải.
   - Dòng dưới:
@@ -56,7 +56,7 @@ lib/features/
   - Chạm vào pill mở **Quick University Picker Bottom Sheet** cho phép chọn/đổi nhanh giữa 5 Preset hoặc nhảy tới trình chỉnh sửa Custom Scale.
 - **Acceptance Criteria:** Khi chưa chọn trường hiển thị rõ lời mời chọn (không hiện nhầm HUTECH); chọn/đổi Preset ngay tại Header làm cập nhật tức thì nhãn quy chế và 2 phương án tổ hợp điểm chữ bên dưới.
 
-### `[ ]` T03.3 — Hero Summary Card & Lưới Nhập Nhanh 4 Chỉ Số (2×2 Grid)
+### `[x]` T03.3 — Hero Summary Card & Lưới Nhập Nhanh 4 Chỉ Số (2×2 Grid)
 - **Circular GPA Gauge (`CustomPainter` + `TweenAnimationBuilder`):**
   - Hiển thị vòng tròn tiến độ `currentGpa / 4.00` mượt mà với con số `38px ExtraBold` ở giữa, tự đổi màu accent theo Light/Dark.
 - **Current Standing Pill:** Hiển thị xếp loại học lực (`Xuất sắc / Giỏi / Khá / Trung bình / Yếu`) kèm gợi ý khoảng cách lên hạng kế tiếp (ví dụ `🔥 Khá (Còn 0.05 chạm Giỏi)`).
@@ -68,7 +68,7 @@ lib/features/
   4. `ĐK kỳ tới` (stepper `− / +` trực tiếp trên thẻ trong khoảng `1 – 30 TC`, có `HapticFeedback.selectionClick()`, bấm vào số giữa để gõ trực tiếp).
 - **Acceptance Criteria:** Sửa bất kỳ chỉ số nào trong 4 ô đều cập nhật real-time Gauge, thanh tiến độ, `requiredTermGpa` và 2 phương án tổ hợp điểm, đồng thời persist ngay xuống `SharedPreferences`.
 
-### `[ ]` T03.4 — Mode Switcher Pills & Target GPA Simulator Card
+### `[x]` T03.4 — Mode Switcher Pills & Target GPA Simulator Card
 - **Mode Switcher Pills (3 nút ngang):**
   - `🎯 Chiến lược kỳ tới` (active tại Màn 1).
   - `⚡ Tính nhanh kỳ này` → điều hướng sang Tab 2 (`/calc-retake`) focus phần Nhập điểm kỳ này.
@@ -85,7 +85,7 @@ lib/features/
     - Khi `activeScale == null` (user bấm *"Để sau"* lúc onboarding): hiển thị card gợi ý gọn *"Chọn trường / thang điểm để xem tổ hợp điểm chữ đề xuất phù hợp quy chế trường bạn"* kèm nút **`Chọn thang điểm ngay`**.
 - **Acceptance Criteria:** Kéo slider ở 60fps không lag; mọi trường hợp biên (`alreadyAchieved`, `impossible`, `accumulatedCredits = 0`) đều hiển thị UI rõ ràng, thân thiện, không hiện `NaN` hay `Infinity`.
 
-### `[ ]` T03.5 — Bottom Studio CTA Banner & Context Handoff (Nhánh 1.1)
+### `[x]` T03.5 — Bottom Studio CTA Banner & Context Handoff (Nhánh 1.1)
 - Xây dựng Banner CTA gradient rực rỡ cuối màn hình:
   - Badge `HOT FLEX • Story Card`, tiêu đề *"Tạo thẻ Mục tiêu & Bùa hộ mệnh kỳ tới!"*, nút **`Flex ngay →`**.
 - Tạo provider chia sẻ `studioPayloadProvider` (khung cơ bản từ Epic này để `T05` tiêu thụ trọn vẹn): khi bấm **`Flex ngay`**, đóng gói `StudioPayload.targetStrategy` (GPA hiện tại, GPA mục tiêu, GPA kỳ cần đạt, 2 tổ hợp điểm chữ, độ khả thi, tên trường) và chuyển sang Tab 3 (`/studio`).
@@ -109,10 +109,10 @@ flutter analyze
 flutter test
 ```
 
-- [ ] Test thủ công trên Emulator/Device ở cả **Light Mode** và **Dark Mode**:
+- [x] Test thủ công trên Emulator/Device ở cả **Light Mode** và **Dark Mode**:
   - Xóa dữ liệu app → mở lại thấy Onboarding chọn trường 1 chạm **ở trạng thái để trống (chưa chọn sẵn trường nào)**.
   - Bấm *"Để sau"* → Header hiển thị `🎓 Chọn trường / Thang điểm của bạn ▾`, không crash.
   - Chọn 1 Preset bất kỳ (vd HUTECH hoặc IUH), sửa 4 chỉ số (`135`, `85`, `3.15`, `18`), kéo slider `3.25` → hiển thị `3.72` và 2 phương án đúng theo Preset vừa chọn.
   - Đổi Preset sang `HCMUTE / VNU (Có A+)` → tổ hợp điểm chuyển sang có `A+` / `A`.
   - Kéo slider lên `3.60` (bất khả thi trong 1 kỳ với `85 TC` & `3.15`) → hiển thị cảnh báo hợp lý, không crash.
-- [ ] Commit: `feat(T03): implement 1-tap onboarding and home quick strategy screen`.
+- [x] Commit: `feat(T03): implement 1-tap onboarding and home quick strategy screen`.

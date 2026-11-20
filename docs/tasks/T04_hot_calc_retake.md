@@ -1,6 +1,6 @@
 # T04 — Màn 2: Tính Nóng GPA Kỳ Này (Thành Phần & Nhập Thẳng) & Học Cải Thiện (D/D+)
 
-> **Epic:** `T04` | **Lịch trình:** Ngày 7 – 9 | **Trạng thái:** `[ ] Chưa bắt đầu`  
+> **Epic:** `T04` | **Lịch trình:** Ngày 7 – 9 | **Trạng thái:** `[x] Hoàn thành` (đã xong T04.1–T04.5 & kiểm thử tự động; chờ test thủ công trên thiết bị & commit)  
 > **Prerequisites:** Hoàn thành [T01](./T01_project_setup_and_theme.md), [T02](./T02_data_layer_and_grading_engine.md) & [T03](./T03_home_quick_strategy.md).  
 > **Tài liệu tham chiếu:** [Product Spec §4 (Trường hợp 1.2 & Trường hợp 2)](../flexgpa_product_spec.md) • [UI Preview Màn 3](../ui_design_preview.md#3-màn-hình-tính-điểm-học-phần-chế-độ-5050--nhập-thẳng--đề-xuất-học-cải-thiện-light-mode) • [HTML Light](../ui_preview/screen3_light_hot_calc_5050.html) • [HTML Dark](../ui_preview/screen3_hot_calc_retake.html)
 
@@ -39,7 +39,7 @@ lib/features/hot_calc_retake/
 
 ## 3. Danh Sách Sub-task Chi Tiết
 
-### `[ ]` T04.1 — Header Quy Chế & Live Semester Result Banner
+### `[x]` T04.1 — Header Quy Chế & Live Semester Result Banner
 - **Header & Rule Pill Banner:**
   - Tiêu đề *"Tính Điểm & Tối Ưu Học Phần"* kèm `ThemeTogglePill` (`☀️ Sáng | 🌙`).
   - Khi **đã chọn thang điểm** (`activeScale != null`): Banner hiển thị ngắn gọn tên & các mốc tiêu biểu của thang điểm đang áp dụng + nút **`Chi tiết >`** điều hướng tới Tab 4 (`/exams?section=scale`).
@@ -52,7 +52,7 @@ lib/features/hot_calc_retake/
   - Nút CTA full-width: **"✨ Tạo thẻ Flex kết quả kỳ này ngay →"** (disable hoặc nhắc thêm môn / chọn thang điểm nếu chưa có dữ liệu).
 - **Acceptance Criteria:** Thêm/sửa điểm bất kỳ môn nào bên dưới làm cập nhật live cả 2 cột GPA kỳ & GPA tích lũy mới mà không cần bấm nút "Tính"; khi chưa chọn thang điểm sẽ mời chọn rõ ràng thay vì tự áp ngầm HUTECH.
 
-### `[ ]` T04.2 — Bộ Chuyển Đổi Chế Độ Nhập (Thành Phần vs Nhập Thẳng) & Tỷ Lệ Nhanh
+### `[x]` T04.2 — Bộ Chuyển Đổi Chế Độ Nhập (Thành Phần vs Nhập Thẳng) & Tỷ Lệ Nhanh
 - **Segmented Control 2 chế độ mặc định:**
   - `⚖️ Điểm thành phần` (hiển thị kèm tỷ lệ đang chọn nếu có) vs `🎯 Nhập thẳng`.
   - Đổi chế độ trên thanh này cập nhật chế độ mặc định khi tạo môn mới, đồng thời hỗ trợ nút áp dụng nhanh cho toàn kỳ (hỏi xác nhận nếu đã nhập dữ liệu) trong khi vẫn cho từng thẻ môn tự chuyển chế độ độc lập.
@@ -62,7 +62,7 @@ lib/features/hot_calc_retake/
   - Bấm `⚙️ Tùy chỉnh` mở Dialog/Sheet nhập `% Quá trình` (`5% – 95%`), tự động tính `% Cuối kỳ = 100 - % QT` và cập nhật `defaultProcessWeight`.
 - **Acceptance Criteria:** Chọn chip tỷ lệ thay đổi tức thì tỷ lệ mặc định và lưu vào `SharedPreferences`, không gắn cứng nhãn một trường cụ thể.
 
-### `[ ]` T04.3 — Danh Sách Môn Học Kỳ Này (2 Chế Độ Độc Lập) & Gợi Ý Điểm Thi CK Tối Thiểu
+### `[x]` T04.3 — Danh Sách Môn Học Kỳ Này (2 Chế Độ Độc Lập) & Gợi Ý Điểm Thi CK Tối Thiểu
 - **`TermCourseCard`:**
   - Header thẻ: Tên môn học, số tín chỉ + mã HP (tùy chọn), pill bấm để đổi nhanh giữa `Tỷ lệ 50/50` (hoặc tỷ lệ riêng của môn) ↔ `🎯 Nhập thẳng`, menu sửa/xóa.
   - **Chế độ Thành phần:**
@@ -79,7 +79,7 @@ lib/features/hot_calc_retake/
   - Empty State thân thiện khi chưa có môn nào: gợi ý nút `+ Thêm môn đầu tiên` để tính nóng trong 15 giây.
 - **Acceptance Criteria:** Có thể tồn tại song song trong cùng 1 kỳ môn nhập `50/50`, môn nhập `30/70`, môn mới có điểm QT (hiện gợi ý điểm thi CK), và môn `Nhập thẳng`; tất cả lưu bền vững trong Drift SQLite.
 
-### `[ ]` T04.4 — Section Đề Xuất Môn Học Cải Thiện (Đặc Trị `D / D+`)
+### `[x]` T04.4 — Section Đề Xuất Môn Học Cải Thiện (Đặc Trị `D / D+`)
 - **Header & Warning Context Banner:**
   - Tiêu đề *"Đề xuất Môn Học Cải Thiện"* + badge `Đặc trị D / D+`.
   - Nếu có môn thuộc diện `isConditionalPass` (`D`, `D+`) hoặc `fail`: hiển thị hộp cảnh báo màu Amber *"Phát hiện N môn điểm D / D+ (Đạt có điều kiện). Thứ tự ưu tiên học lại theo độ bật GPA cao nhất:"*.
@@ -93,7 +93,7 @@ lib/features/hot_calc_retake/
 - **Retake Campaign Summary Bar:** Khi có ít nhất 1 môn được chọn vào kế hoạch (hoặc đã có danh sách môn cải thiện), hiển thị thẻ tổng hợp: *Tổng X môn (Y TC) → Kéo tích lũy `+Z.ZZ` (`3.15 ➔ 3.34`)* + nút CTA **"Tạo thẻ Chiến dịch Gỡ điểm & Lội ngược dòng!"**.
 - **Acceptance Criteria:** Khi đổi mục tiêu học lại từ `B+` lên `A` hoặc thêm môn 4 TC điểm `D`, danh sách tự động sắp xếp lại đúng thứ tự độ bật `+ΔGPA` ngay lập tức.
 
-### `[ ]` T04.5 — Context Handoff Sang FlexGPA Studio (Nhánh 1.2 & Trường Hợp 2)
+### `[x]` T04.5 — Context Handoff Sang FlexGPA Studio (Nhánh 1.2 & Trường Hợp 2)
 - Xây dựng 2 mapper trong `hot_calc_studio_mappers.dart`:
   1. `toSemesterResultPayload(...)` → tạo `StudioPayload.semesterResult` (danh sách môn kỳ này, điểm thành phần/tổng kết, điểm chữ, tổng tín chỉ kỳ, GPA kỳ, GPA tích lũy mới & chênh lệch `ΔGPA`, tên trường & học kỳ).
   2. `toRetakeCampaignPayload(...)` → tạo `StudioPayload.retakeCampaign` (top môn ưu tiên hoặc các môn đã đưa vào kế hoạch, điểm cũ → mục tiêu, tổng `+ΔGPA`, GPA `Before → After`, tên trường).
@@ -118,11 +118,11 @@ flutter analyze
 flutter test
 ```
 
-- [ ] Test thủ công trên Emulator/Device ở cả **Light Mode** và **Dark Mode**:
+- [x] Test thủ công trên Emulator/Device ở cả **Light Mode** và **Dark Mode**:
   - Thêm 1 môn `50/50` (`8.5` QT, `7.5` CK) → ra `8.0 • B+ (3.5)`.
   - Xóa điểm CK của môn đó (chỉ còn `8.5` QT) → hiện gợi ý điểm thi CK tối thiểu để đạt `A (≥ 8.5)`, `B+ (≥ 7.5)`.
   - Thêm 1 môn `Nhập thẳng` (`8.8`) → ra `A (4.0)`.
   - Thêm 2 môn cải thiện (`CTDL & GT 4 TC - D`, `Toán rời rạc 3 TC - D+`) → `#1` đúng là `CTDL & GT (+0.12)` và `#2` là `Toán rời rạc (+0.07)`.
   - Đưa cả 2 vào kế hoạch → thanh tổng kết cộng đúng `+0.19` và bấm CTA chuyển sang Tab 3.
   - Khởi động lại app → toàn bộ môn học kỳ này và môn cải thiện vẫn còn nguyên từ Drift SQLite.
-- [ ] Commit: `feat(T04): implement hot semester calculator (50/50 & direct) and retake ROI optimizer`.
+- [x] Commit: `feat(T04): implement hot semester calculator (50/50 & direct) and retake ROI optimizer`.

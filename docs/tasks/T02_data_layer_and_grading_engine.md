@@ -1,6 +1,6 @@
 # T02 — Tầng Dữ Liệu Offline (Drift + Prefs) & Core Calculation Engines
 
-> **Epic:** `T02` | **Lịch trình:** Ngày 3 – 4 | **Trạng thái:** `[ ] Chưa bắt đầu`  
+> **Epic:** `T02` | **Lịch trình:** Ngày 3 – 4 | **Trạng thái:** `[x] Hoàn thành`  
 > **Prerequisites:** Hoàn thành [T01](./T01_project_setup_and_theme.md).  
 > **Tài liệu tham chiếu:** [Product Spec §2, §4, §6.1](../flexgpa_product_spec.md)
 
@@ -63,7 +63,7 @@ test/
 
 ## 3. Danh Sách Sub-task Chi Tiết
 
-### `[ ]` T02.1 — Preferences Layer (`AppSettingsRepository` + `QuickProfile`)
+### `[x]` T02.1 — Preferences Layer (`AppSettingsRepository` + `QuickProfile`)
 - Xây dựng `AppSettingsRepository` bọc `SharedPreferences` lưu các khóa:
   - `theme_mode` (`'light'` mặc định | `'dark'` | `'system'`)
   - `active_scale_id` (`String?`, **mặc định `null` — để trống cho người dùng tự chọn** giữa `'hutech'` | `'standard_plus'` | `'a_plus_37'` | `'ueh'` | `'basic_5'` | `'custom'`)
@@ -74,7 +74,7 @@ test/
 - Tạo các Riverpod `NotifierProvider` tương ứng (`quickProfileProvider`, `activeScaleIdProvider` kiểu `String?`, `activeGradingScaleProvider` kiểu `GradingScale?`, `gradingSettingsProvider`) để mọi màn hình tự đồng bộ khi người dùng chọn hoặc đổi thang điểm.
 - **Acceptance Criteria:** Lần đầu khởi chạy `activeScaleId == null` (không gắn cứng trường nào); khi user chọn 1 Preset hoặc Custom Scale thì toàn bộ cài đặt được lưu bền vững ngay lập tức và khôi phục đúng khi mở lại app.
 
-### `[ ]` T02.2 — Drift SQLite Schema (`AppDatabase`) & Repositories
+### `[x]` T02.2 — Drift SQLite Schema (`AppDatabase`) & Repositories
 - Thiết kế 5 bảng Drift:
   1. `custom_grade_scales`: `id (text PK)`, `name`, `defaultProcessWeight (real)`, `roundToHalf (bool)`, `updatedAt (dateTime)`.
   2. `custom_grade_tiers`: `id (int AI PK)`, `scaleId (FK)`, `letter (text)`, `minScore10 (real)`, `maxScore10 (real)`, `gpa4 (real)`, `status (text: pass | conditionalPass | fail)`, `classificationLabel (text)`, `sortOrder (int)`.
@@ -86,7 +86,7 @@ test/
 - Tạo 4 Repository (`GradingScaleRepository`, `TermCourseRepository`, `RetakeCourseRepository`, `ExamScheduleRepository`) expose `watch*()` (`Stream`) và CRUD methods qua Riverpod providers.
 - **Acceptance Criteria:** `app_database.g.dart` sinh thành công không lỗi; các stream repository tự emit lại khi thêm/sửa/xóa bản ghi.
 
-### `[ ]` T02.3 — 5 Preset Thang Điểm Chuẩn + Preset 6 Custom Scale & `GradingScaleEngine`
+### `[x]` T02.3 — 5 Preset Thang Điểm Chuẩn + Preset 6 Custom Scale & `GradingScaleEngine`
 - Khai báo chính xác **5 Preset có sẵn** trong `preset_grading_scales.dart`:
   1. **Preset 1 — `hutech` (ĐH Công nghệ TP.HCM – Điều 15, tỷ lệ đề xuất `50/50`, làm tròn `0.5`):**
      - `A` (`8.5–10.0` = `4.0`, pass) • `B+` (`7.8–8.4` = `3.5`, pass) • `B` (`7.0–7.7` = `3.0`, pass) • `C+` (`6.3–6.9` = `2.5`, pass) • `C` (`5.5–6.2` = `2.0`, pass) • `D+` (`4.8–5.4` = `1.5`, **conditionalPass**) • `D` (`4.0–4.7` = `1.0`, **conditionalPass**) • `F+` (`3.0–3.9` = `0.5`, fail) • `F` (`0.0–2.9` = `0.0`, fail).
@@ -106,7 +106,7 @@ test/
   - `validateCustomScale(List<GradeTier> tiers)` → kiểm tra: có ít nhất 2 bậc, bậc thấp nhất bắt đầu `0.0`, bậc cao nhất kết thúc `10.0`, không trùng khoảng (`prev.max + 0.1 == next.min` sau khi quy chuẩn 1 chữ số thập phân), điểm hệ 4 trong `[0.0, 4.0]` giảm dần hợp lệ, không trùng tên điểm chữ.
 - **Acceptance Criteria:** Mọi điểm từ `0.0` đến `10.0` (bước `0.05` và `0.1`) đều quy đổi ra đúng 1 `GradeTier` trên cả 5 Preset, không bao giờ trả `null` hay rơi vào khe hở biên.
 
-### `[ ]` T02.4 — Engine Dự Báo Chiến Lược Kỳ Tới (`GpaStrategyEngine`)
+### `[x]` T02.4 — Engine Dự Báo Chiến Lược Kỳ Tới (`GpaStrategyEngine`)
 - Công thức cốt lõi:
   $$\text{requiredTermGpa} = \frac{\text{targetGpa} \times (C_{\text{acc}} + C_{\text{next}}) - \text{currentGpa} \times C_{\text{acc}}}{C_{\text{next}}}$$
 - Xác định mức độ khả thi (`StrategyFeasibility`):
@@ -123,7 +123,7 @@ test/
   - Tính kèm `projectedTermGpa`, `projectedCumulativeGpa`, `deltaCumulativeGpa` cho từng phương án.
 - **Acceptance Criteria:** Với input demo từ Spec (`135 TC`, `85 TC`, `GPA 3.15`, `18 TC`, `target 3.25`), `requiredTermGpa = 3.72` (làm tròn 2 chữ số) và sinh đúng 2 phương án tổ hợp điểm hợp lệ theo HUTECH.
 
-### `[ ]` T02.5 — Engine Tính Nóng Học Phần & ROI Học Cải Thiện (`HotCalcEngine` & `RetakeRoiEngine`)
+### `[x]` T02.5 — Engine Tính Nóng Học Phần & ROI Học Cải Thiện (`HotCalcEngine` & `RetakeRoiEngine`)
 - **`HotCalcEngine`:**
   - Chế độ **Thành phần:** Áp dụng `roundToHalf` lên `processScore` và `finalScore` nếu `applyHalfRounding == true`, sau đó tính `D10 = roundToOneDecimal(D_QT * w_QT + D_CK * w_CK)`.
   - Chế độ **Nhập thẳng:** Dùng trực tiếp `D10 = roundToOneDecimal(directScore10)`.
@@ -139,7 +139,7 @@ test/
   - Tính tổng cộng dồn (`RetakeCampaignSummary`) cho các môn được người dùng đánh dấu `isPlanned == true`: tổng tín chỉ học lại, tổng `+ΔGPA`, GPA sau cải thiện và hạng bằng mới.
 - **Acceptance Criteria:** Công thức khớp chính xác với ví dụ trong [Product Spec §4](../flexgpa_product_spec.md#L140-L143) và HTML màn 3 (`CTDL & GT 4 TC: D 1.0 → B+ 3.5` trên `85 TC` tăng `+0.118 ≈ +0.12`).
 
-### `[ ]` T02.6 — Bộ Unit Tests Bao Phủ Toàn Bộ Domain Engines & Drift In-Memory
+### `[x]` T02.6 — Bộ Unit Tests Bao Phủ Toàn Bộ Domain Engines & Drift In-Memory
 - Viết 5 file unit test trong `test/domain/`:
   1. `grading_scale_engine_test.dart`: test tất cả điểm biên của cả 5 Preset, làm tròn `0.5`, xếp loại học lực, và các case hợp lệ/không hợp lệ của `validateCustomScale`.
   2. `gpa_strategy_engine_test.dart`: test trường hợp chuẩn, đã vượt mục tiêu, mục tiêu `> 4.0` (bất khả thi), `accumulatedCredits = 0`, `nextTermCredits` không chia hết cho 3 (`17`, `16`, `2`).
@@ -167,6 +167,6 @@ flutter analyze
 flutter test test/domain/
 ```
 
-- [ ] Toàn bộ 5 file unit test pass 100%.
-- [ ] `flutter analyze` sạch **0 issues**.
-- [ ] Commit: `feat(T02): implement Drift DB, settings repository, 5+1 grading scales and GPA engines with unit tests`.
+- [x] Toàn bộ 5 file unit test pass 100%.
+- [x] `flutter analyze` sạch **0 issues**.
+- [x] Commit: `feat(T02): implement Drift DB, settings repository, 5+1 grading scales and GPA engines with unit tests`.

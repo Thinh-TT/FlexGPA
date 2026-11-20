@@ -47,13 +47,16 @@ class _PrimaryGradientButtonState extends State<PrimaryGradientButton> {
     final FlexThemeExtension flex = context.flexTheme;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Gradient activeGradient = widget.gradient ?? flex.ctaGradient;
+    final Color foregroundColor = _isEnabled
+        ? Colors.white
+        : scheme.onSurfaceVariant;
 
     final Widget content = AnimatedScale(
       scale: _isPressed ? 0.97 : 1.0,
       duration: const Duration(milliseconds: 110),
       curve: Curves.easeOut,
       child: Opacity(
-        opacity: _isEnabled ? 1.0 : 0.55,
+        opacity: _isEnabled ? 1.0 : 0.72,
         child: Container(
           constraints: BoxConstraints(minHeight: widget.minHeight),
           width: widget.expand ? double.infinity : null,
@@ -93,19 +96,23 @@ class _PrimaryGradientButtonState extends State<PrimaryGradientButton> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (widget.isLoading) ...[
-                      const SizedBox(
+                      SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
+                            foregroundColor,
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                     ] else if (widget.leadingIcon != null) ...[
-                      Icon(widget.leadingIcon, size: 18, color: Colors.white),
+                      Icon(
+                        widget.leadingIcon,
+                        size: 18,
+                        color: foregroundColor,
+                      ),
                       const SizedBox(width: 8),
                     ],
                     Flexible(
@@ -113,18 +120,22 @@ class _PrimaryGradientButtonState extends State<PrimaryGradientButton> {
                         widget.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: AppConstants.fontFamily,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: foregroundColor,
                           letterSpacing: 0.2,
                         ),
                       ),
                     ),
                     if (widget.trailingIcon != null && !widget.isLoading) ...[
                       const SizedBox(width: 8),
-                      Icon(widget.trailingIcon, size: 18, color: Colors.white),
+                      Icon(
+                        widget.trailingIcon,
+                        size: 18,
+                        color: foregroundColor,
+                      ),
                     ],
                   ],
                 ),
