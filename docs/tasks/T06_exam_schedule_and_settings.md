@@ -1,6 +1,6 @@
 # T06 — Màn 4: Lịch Thi, Local Notification & Cấu Hình Thang Điểm (5 Presets + Custom)
 
-> **Epic:** `T06` | **Lịch trình:** Ngày 13 – 14 | **Trạng thái:** `[ ] Chưa bắt đầu`  
+> **Epic:** `T06` | **Lịch trình:** Ngày 13 – 14 | **Trạng thái:** `[x] Đã hoàn thành`  
 > **Prerequisites:** Hoàn thành [T01](./T01_project_setup_and_theme.md) – [T05](./T05_flex_studio_v1.md).  
 > **Tài liệu tham chiếu:** [Product Spec §2, §4 (Nhóm 4), §5](../flexgpa_product_spec.md) • [UI Preview Màn 4](../ui_design_preview.md#4-màn-hình-lịch-thi-widget-đếm-ngược--cấu-hình-thang-điểm-trường-light-mode) • [HTML Light](../ui_preview/screen4_light_exam_scale.html) • [HTML Dark](../ui_preview/screen4_exam_scale.html)
 
@@ -41,13 +41,13 @@ lib/features/
 
 ## 3. Danh Sách Sub-task Chi Tiết
 
-### `[ ]` T06.1 — Khối Cấu Hình Giao Diện (3 Chế Độ) & Trọng Số Thành Phần
+### `[x]` T06.1 — Khối Cấu Hình Giao Diện (3 Chế Độ) & Trọng Số Thành Phần
 - Xây dựng `ThemeAndWeightCard`:
   - Segmented Control 3 chế độ: `☀️ Sáng (Mặc định)` | `🌙 Tối (Cyber Neon)` | `📱 Hệ thống` nối trực tiếp với `themeModeProvider`.
   - Box callout hiển thị **Tỷ lệ điểm thành phần** hiện hành (nếu chưa chọn trường/tỷ lệ thì hiển thị *"Chưa chọn tỷ lệ — Chạm để thiết lập"* thay vì gán cứng `50/50`) kèm nút chọn nhanh tỷ lệ `50/50`, `40/60`, `30/70` hoặc tùy chỉnh `%`.
 - **Acceptance Criteria:** Chuyển 3 chế độ Theme mượt mà, lưu ngay vào `SharedPreferences`; chọn/sửa trọng số đồng bộ lập tức sang Tab 2.
 
-### `[ ]` T06.2 — In-App Countdown Hero Card & Quản Lý Lịch Thi / Đồ Án (CRUD)
+### `[x]` T06.2 — In-App Countdown Hero Card & Quản Lý Lịch Thi / Đồ Án (CRUD)
 - **Header:** Tiêu đề `⏰ Lịch Thi & Cấu Hình Trường` + nút **`+ Thêm lịch thi`** mở `AddEditExamSheet`.
 - **`ExamCountdownHeroCard` (Đếm ngược In-app):**
   - Tự động chọn lịch thi chưa hoàn thành có `examDateTime > DateTime.now()` gần nhất.
@@ -60,7 +60,7 @@ lib/features/
   - Form `AddEditExamSheet`: Tên môn/sự kiện (bắt buộc), Mã HP & Số TC (tùy chọn), Chọn Ngày (`showDatePicker`) + Chọn Giờ (`showTimePicker`), Phòng thi / Địa điểm, Chip chọn nhanh loại/trọng số (`50% CK`, `30% GK`, `Báo cáo Đồ án`, `Tự nhập`), Công tắc bật nhắc lịch (mặc định `true`).
 - **Acceptance Criteria:** Thêm/sửa/xóa/hoàn thành lịch thi lưu bền vững xuống Drift SQLite và tự cập nhật ngay Hero Countdown Card.
 
-### `[ ]` T06.3 — Dịch Vụ Local Notification (`NotificationService`) Chuẩn Google Play
+### `[x]` T06.3 — Dịch Vụ Local Notification (`NotificationService`) Chuẩn Google Play
 - Cấu hình `NotificationService` dùng `flutter_local_notifications` + `timezone` (khởi tạo `tz.initializeTimeZones()`, set local timezone `Asia/Ho_Chi_Minh` hoặc timezone thực tế của máy).
 - Tạo Android Notification Channel: `id: 'flexgpa_exam_reminders'`, `name: 'Nhắc lịch thi & Đồ án'`, `importance: Importance.high`.
 - Khai báo tối thiểu trong `AndroidManifest.xml`:
@@ -76,7 +76,7 @@ lib/features/
   - Sinh notification ID xác định duy nhất, lưu mảng ID vào cột `notificationIdsJson` của bảng `exam_schedules` để tự động **hủy sạch** khi tắt công tắc nhắc lịch, đánh dấu hoàn thành, sửa giờ thi hoặc xóa lịch thi.
 - **Acceptance Criteria:** Test thực tế tạo 1 lịch thi cách hiện tại 2 giờ 2 phút (hoặc nút debug test notification) → thông báo hiển thị đúng tiếng Việt; xóa hoặc tick hoàn thành sự kiện sẽ hủy pending notification tương ứng (`pendingNotificationRequests()`).
 
-### `[ ]` T06.4 — Giao Diện Chọn 5 Preset Thang Điểm & Ma Trận Quy Đổi 3×3
+### `[x]` T06.4 — Giao Diện Chọn 5 Preset Thang Điểm & Ma Trận Quy Đổi 3×3
 - Xây dựng `GradingScaleSection` khớp [screen4_light_exam_scale.html](../ui_preview/screen4_light_exam_scale.html):
   - Header: `🎓 Thang Điểm Quy Đổi Chuẩn Theo Trường` + badge quy chế hiện hành (hoặc badge `Chưa chọn` nếu `activeScaleId == null`).
   - Dãy chip cuộn ngang gồm **6 lựa chọn bình đẳng (không gắn nhãn mặc định cho trường nào)**:
@@ -92,7 +92,7 @@ lib/features/
   - **Công tắc làm tròn `0.5`:** *"Làm tròn điểm thành phần đến 0.5 (áp dụng cho trường có quy chế làm tròn 0.5)"* đồng bộ ngay vào `gradingSettingsProvider`.
 - **Acceptance Criteria:** Khi mới mở app chưa chọn trường thì không có chip nào active sẵn; bấm chọn bất kỳ 1 trong 5 Preset hoặc Custom sẽ cập nhật tức thì ma trận 3×3 và đồng bộ real-time sang Tab 1 (tổ hợp điểm) và Tab 2 (quy đổi điểm môn học).
 
-### `[ ]` T06.5 — Trình Chỉnh Sửa Thang Điểm Tùy Chỉnh (Preset 6 – Custom Scale Editor)
+### `[x]` T06.5 — Trình Chỉnh Sửa Thang Điểm Tùy Chỉnh (Preset 6 – Custom Scale Editor)
 - Xây dựng `CustomScaleEditorSheet` (full-screen modal / page) dễ dùng trên điện thoại:
   - **Tên thang điểm** (ví dụ *"Thang điểm trường tôi"*) + **Tỷ lệ QT/CK mặc định** + **Công tắc làm tròn `0.5`**.
   - **Nút "Khởi tạo nhanh từ Preset có sẵn":** Dropdown chọn 1 trong 5 Preset để copy toàn bộ bậc điểm làm mẫu rồi chỉ cần sửa vài mốc khác biệt (giảm 90% công gõ cho sinh viên!).

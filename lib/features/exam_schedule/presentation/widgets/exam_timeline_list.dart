@@ -1,0 +1,357 @@
+import 'dart:async';
+
+import 'package:flexgpa/core/constants/app_constants.dart';
+import 'package:flexgpa/core/theme/flex_theme_extension.dart';
+import 'package:flexgpa/core/widgets/grade_badge.dart';
+import 'package:flexgpa/domain/models/exam_schedule.dart';
+import 'package:flexgpa/features/exam_schedule/presentation/exam_schedule_controller.dart';
+import 'package:flexgpa/features/exam_schedule/presentation/widgets/add_edit_exam_sheet.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Timeline list of upcoming and completed exams/deadlines with
+/// priority color bars, swipe-to-delete with undo, and tap-to-edit.
+class ExamTimelineList extends ConsumerStatefulWidget {
+  const ExamTimelineList({super.key, required this.exams});
+
+  final List<ExamSchedule> exams;
+
+  @override
+  ConsumerState<ExamTimelineList> createState() => _ExamTimelineListState();
+}
+
+class _ExamTimelineListState extends ConsumerState<ExamTimelineList> {
+  bool _isCompletedExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final FlexThemeExtension flex = context.flexTheme;
+
+    final DateTime now = DateTime.now();
+    final List<ExamSchedule> upcoming = widget.exams
+        .where((ExamSchedule e) => !e.isCompleted && e.examDateTime.isAfter(now))
+        .toList(growable: false)
+      ..sort(
+        (ExamSchedule a, ExamSchedule b) =>
+            a.examDateTime.compareTo(b.examDateTime),
+      );
+
+    final List<ExamSchedule> completedOrPast = widget.exams
+        .where((ExamSchedule e) => e.isCompleted || !e.examDateTime.isAfter(now))
+        .toList(growable: false)
+      ..sort(
+        (ExamSchedule a, ExamSchedule b) =>
+            b.examDateTime.compareTo(a.examDateTime),
+      );
+
+    if (upcoming.isEmpty && completedOrPast.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Upcoming Header
+        Row(
+          children: [
+            const Text('⏳', style: TextStyle(fontSize: 16)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Hạn Chót Sắp Đến (${upcoming.length} sự kiện)',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppConstants.spaceSm),
+
+        // Upcoming Items
+        if (upcoming.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(AppConstants.spaceMd),
+            decoration: BoxDecoration(
+              color: flex.subtleSurface,
+              borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+              border: Border.all(color: flex.cardBorder),
+            ),
+            child: Text(
+              'Không có hạn chót sắp đến.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          )
+        else
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: upcoming.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (BuildContext ctx, int index) {
+              final ExamSchedule exam = upcoming[index];
+              return _ExamItemCard(
+                key: ValueKey<String>(exam.id),
+                exam: exam,
+                isCompleted: false,
+                onTap: () => showAddEditExamSheet(context, exam: exam),
+                onToggleComplete: () {
+                  HapticFeedback.selectionClick();
+                  ref
+                      .read(examScheduleControllerProvider.notifier)
+                      .toggleCompletion(exam, true);
+                },
+                onDelete: () => _handleDelete(context, exam),
+              );
+            },
+          ),
+
+        // Completed / Past section (collapsible)
+        if (completedOrPast.isNotEmpty) ...[
+          const SizedBox(height: AppConstants.spaceMd),
+          InkWell(
+            onTap: () {
+              setState(() => _isCompletedExpanded = !_isCompletedExpanded);
+            },
+            borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    _isCompletedExpanded
+                        ? Icons.keyboard_arrow_down_rounded
+                        : Icons.keyboard_arrow_right_rounded,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Đã hoàn thành / Đã qua (${completedOrPast.length})',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_isCompletedExpanded) ...[
+            const SizedBox(height: 6),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: completedOrPast.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (BuildContext ctx, int index) {
+                final ExamSchedule exam = completedOrPast[index];
+                return _ExamItemCard(
+                  key: ValueKey<String>(exam.id),
+                  exam: exam,
+                  isCompleted: exam.isCompleted,
+                  onTap: () => showAddEditExamSheet(context, exam: exam),
+                  onToggleComplete: () {
+                    HapticFeedback.selectionClick();
+                    ref
+                        .read(examScheduleControllerProvider.notifier)
+                        .toggleCompletion(exam, !exam.isCompleted);
+                  },
+                  onDelete: () => _handleDelete(context, exam),
+                );
+              },
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+
+  void _handleDelete(BuildContext context, ExamSchedule exam) {
+    unawaited(HapticFeedback.mediumImpact());
+    ref.read(examScheduleControllerProvider.notifier).deleteExam(exam);
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Đã xóa "${exam.subjectName}"'),
+        action: SnackBarAction(
+          label: 'Hoàn tác',
+          onPressed: () {
+            ref.read(examScheduleControllerProvider.notifier).createExam(exam);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ExamItemCard extends StatelessWidget {
+  const _ExamItemCard({
+    super.key,
+    required this.exam,
+    required this.isCompleted,
+    required this.onTap,
+    required this.onToggleComplete,
+    required this.onDelete,
+  });
+
+  final ExamSchedule exam;
+  final bool isCompleted;
+  final VoidCallback onTap;
+  final VoidCallback onToggleComplete;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final FlexThemeExtension flex = context.flexTheme;
+
+    final Duration remaining = exam.examDateTime.difference(DateTime.now());
+    final bool isUrgent = remaining.inDays <= 3 && remaining.inSeconds > 0;
+    final Color priorityBarColor = isCompleted
+        ? scheme.outlineVariant
+        : (isUrgent ? Colors.amber[700]! : scheme.primary);
+
+    final DateFormat dateFormat = DateFormat('dd/MM • HH:mm');
+    final String formattedDate = dateFormat.format(exam.examDateTime);
+
+    return Dismissible(
+      key: ValueKey<String>('dismiss_${exam.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+        ),
+        child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
+      ),
+      onDismissed: (_) => onDelete(),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+          child: Container(
+            decoration: BoxDecoration(
+              color: flex.cardSurface,
+              borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+              border: Border.all(color: flex.cardBorder),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Left Priority Color Indicator Bar
+                  Container(width: 5, color: priorityBarColor),
+                  const SizedBox(width: 12),
+
+                  // Main Information
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  exam.subjectName,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    decoration: isCompleted
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: isCompleted
+                                        ? scheme.onSurfaceVariant
+                                        : scheme.onSurface,
+                                  ),
+                                ),
+                              ),
+                              if (exam.weightLabel.isNotEmpty) ...[
+                                const SizedBox(width: 6),
+                                GradeBadge(
+                                  label: exam.weightLabel,
+                                  tone: isUrgent
+                                      ? GradeBadgeTone.warning
+                                      : GradeBadgeTone.neutral,
+                                  compact: true,
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 4,
+                            runSpacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Icon(
+                                isUrgent
+                                    ? Icons.timer_outlined
+                                    : Icons.event_outlined,
+                                size: 14,
+                                color: isUrgent
+                                    ? Colors.amber[800]
+                                    : scheme.onSurfaceVariant,
+                              ),
+                              Text(
+                                remaining.inSeconds > 0
+                                    ? 'Còn ${remaining.inDays} ngày • $formattedDate'
+                                    : formattedDate,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: isUrgent
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isUrgent
+                                      ? Colors.amber[900]
+                                      : scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              if (exam.room.isNotEmpty)
+                                Text(
+                                  '• ${exam.room}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Completion Check Button
+                  IconButton(
+                    onPressed: onToggleComplete,
+                    icon: Icon(
+                      isCompleted
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: isCompleted
+                          ? const Color(0xFF10B981)
+                          : scheme.outline,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
