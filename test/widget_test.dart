@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:flexgpa/app.dart';
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/theme_provider.dart';
@@ -5,6 +6,7 @@ import 'package:flexgpa/core/widgets/flex_card.dart';
 import 'package:flexgpa/core/widgets/grade_badge.dart';
 import 'package:flexgpa/core/widgets/primary_gradient_button.dart';
 import 'package:flexgpa/core/widgets/theme_toggle_pill.dart';
+import 'package:flexgpa/data/database/app_database.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,38 +17,76 @@ Future<SharedPreferences> _initPrefs([Map<String, Object>? initial]) async {
   return SharedPreferences.getInstance();
 }
 
-Widget _buildTestApp(SharedPreferences prefs, {double textScale = 1.0}) {
+Widget _buildTestApp(
+  SharedPreferences prefs,
+  AppDatabase db, {
+  double textScale = 1.0,
+}) {
   return ProviderScope(
-    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-    child: MediaQuery(
-      data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-      child: const FlexGpaApp(),
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      appDatabaseProvider.overrideWithValue(db),
+    ],
+    child: Builder(
+      builder: (BuildContext context) {
+        return MediaQuery(
+          data: MediaQueryData.fromView(
+            View.of(context),
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: const FlexGpaApp(),
+        );
+      },
     ),
   );
 }
 
 void main() {
+  Future<void> runWithDb(
+    WidgetTester tester,
+    Future<void> Function(AppDatabase db) body,
+  ) async {
+    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    try {
+      await body(db);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.runAsync(db.close);
+    }
+  }
+
   testWidgets(
     'App starts in Light Mode by default with unselected university state',
     (WidgetTester tester) async {
       final SharedPreferences prefs = await _initPrefs();
-      await tester.pumpWidget(_buildTestApp(prefs));
-      await tester.pumpAndSettle();
+      await runWithDb(tester, (AppDatabase db) async {
+        await tester.pumpWidget(_buildTestApp(prefs, db));
+        await tester.pumpAndSettle();
 
-      final BuildContext scaffoldContext = tester.element(
-        find.byType(Scaffold),
-      );
-      expect(Theme.of(scaffoldContext).brightness, Brightness.light);
-      expect(find.text('Chọn trường / Thang điểm của bạn'), findsOneWidget);
-      expect(find.textContaining('HUTECH'), findsNothing);
+        // Dismiss first-launch onboarding with "Để sau" to inspect blank state.
+        await tester.tap(find.text('Để sau'));
+        await tester.pumpAndSettle();
+
+        final BuildContext scaffoldContext = tester.element(
+          find.byType(Scaffold),
+        );
+        expect(Theme.of(scaffoldContext).brightness, Brightness.light);
+        expect(find.text('Chọn trường / Thang điểm của bạn'), findsOneWidget);
+        expect(find.textContaining('HUTECH'), findsNothing);
+      });
     },
   );
 
   testWidgets(
     'ThemeTogglePill switches Light <-> Dark immediately and persists across restart',
     (WidgetTester tester) async {
-      final SharedPreferences prefs = await _initPrefs();
-      await tester.pumpWidget(_buildTestApp(prefs));
+      final SharedPreferences prefs = await _initPrefs({
+        AppConstants.prefHasCompletedQuickSetup: true,
+      });
+      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(prefs, db));
       await tester.pumpAndSettle();
 
       expect(find.byType(ThemeTogglePill), findsOneWidget);
@@ -62,7 +102,7 @@ void main() {
 
       // Simulate cold restart with persisted SharedPreferences
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(_buildTestApp(prefs));
+      await tester.pumpWidget(_buildTestApp(prefs, db));
       await tester.pumpAndSettle();
 
       scaffoldContext = tester.element(find.byType(Scaffold));
@@ -75,8 +115,12 @@ void main() {
   ) async {
     final SharedPreferences prefs = await _initPrefs({
       AppConstants.prefThemeMode: 'system',
+      AppConstants.prefHasCompletedQuickSetup: true,
     });
-    await tester.pumpWidget(_buildTestApp(prefs));
+    final AppDatabase db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(_buildTestApp(prefs, db));
     await tester.pumpAndSettle();
 
     final ProviderContainer container = ProviderScope.containerOf(
@@ -102,8 +146,13 @@ void main() {
   testWidgets(
     '4-tab GoRouter navigation works, shows HOT badge, and preserves scroll state',
     (WidgetTester tester) async {
-      final SharedPreferences prefs = await _initPrefs();
-      await tester.pumpWidget(_buildTestApp(prefs));
+      final SharedPreferences prefs = await _initPrefs({
+        AppConstants.prefHasCompletedQuickSetup: true,
+      });
+      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(prefs, db));
       await tester.pumpAndSettle();
 
       // Verify all 4 tabs and HOT badge exist
@@ -120,7 +169,7 @@ void main() {
       await tester.drag(homeScroll, const Offset(0, -150));
       await tester.pumpAndSettle();
       final ScrollableState homeScrollable = tester.state<ScrollableState>(
-        find.descendant(of: homeScroll, matching: find.byType(Scrollable)),
+        find.descendant(of: homeScroll, matching: find.byType(Scrollable)).first,
       );
       final double savedOffset = homeScrollable.position.pixels;
 
@@ -146,7 +195,7 @@ void main() {
         find.descendant(
           of: find.byKey(const PageStorageKey<String>('home_strategy_scroll')),
           matching: find.byType(Scrollable),
-        ),
+        ).first,
       );
       expect(restoredScrollable.position.pixels, savedOffset);
     },
@@ -162,8 +211,13 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final SharedPreferences prefs = await _initPrefs();
-      await tester.pumpWidget(_buildTestApp(prefs, textScale: 1.3));
+      final SharedPreferences prefs = await _initPrefs({
+        AppConstants.prefHasCompletedQuickSetup: true,
+      });
+      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      await tester.pumpWidget(_buildTestApp(prefs, db, textScale: 1.3));
       await tester.pumpAndSettle();
 
       // Switch across all tabs in Light Mode
