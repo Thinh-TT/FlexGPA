@@ -58,7 +58,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppConstants.routeExams,
                 name: 'exams',
-                builder: (context, state) => const ExamScheduleScreen(),
+                builder: (context, state) => ExamScheduleScreen(
+                  section: state.uri.queryParameters['section'],
+                ),
               ),
             ],
           ),
