@@ -263,6 +263,19 @@ class FlexStudioController extends Notifier<StudioViewState> {
   void setExporting(bool isExporting) {
     state = state.copyWith(isExporting: isExporting);
   }
+
+  /// Updates the card header metadata (semesterLabel and/or facultyName) on the active payload.
+  void updateHeaderMetadata({
+    String? semesterLabel,
+    String? facultyName,
+  }) {
+    final StudioPayload updated = state.payload.copyWithMetadata(
+      semesterLabel: semesterLabel,
+      facultyName: facultyName,
+    );
+    ref.read(studioPayloadProvider.notifier).setPayload(updated);
+    state = state.copyWith(payload: updated);
+  }
 }
 
 final flexStudioControllerProvider =

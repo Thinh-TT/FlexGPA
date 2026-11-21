@@ -527,10 +527,19 @@ class ReceiptifyTemplate extends StatelessWidget {
 
     switch (payload) {
       case final SemesterResultPayload sem:
-        final int total = sem.courses.length;
+        // Prioritize highest GPA/credit courses when truncated in compact aspect ratios.
+        final List<StudioCourseSnapshot> ordered =
+            List<StudioCourseSnapshot>.of(sem.courses)..sort(
+              (StudioCourseSnapshot a, StudioCourseSnapshot b) {
+                final int gpaCmp = b.gpa4.compareTo(a.gpa4);
+                if (gpaCmp != 0) return gpaCmp;
+                return b.credits.compareTo(a.credits);
+              },
+            );
+        final int total = ordered.length;
         final int displayCount = total > maxCourses ? maxCourses : total;
         for (int i = 0; i < displayCount; i++) {
-          final StudioCourseSnapshot c = sem.courses[i];
+          final StudioCourseSnapshot c = ordered[i];
           rows.add(_buildReceiptRow(
             '${c.name} (${c.credits} TC)',
             '${c.letterGrade} (${c.gpa4.toStringAsFixed(1)})',

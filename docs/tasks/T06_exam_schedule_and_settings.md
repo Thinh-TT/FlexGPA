@@ -122,10 +122,10 @@ flutter analyze
 flutter test
 ```
 
-- [ ] Test thủ công trên Emulator/Device ở cả **Light Mode** và **Dark Mode**:
+- [x] Test thủ công trên Emulator/Device ở cả **Light Mode** và **Dark Mode**:
   - Đổi 3 chế độ giao diện (`Sáng / Tối / Hệ thống`) → hoạt động chính xác.
   - Thêm 3 lịch thi khác ngày → Hero Countdown luôn hiển thị lịch gần nhất; đánh dấu hoàn thành lịch gần nhất → Hero tự nhảy sang lịch thứ 2.
   - Cấp quyền thông báo → kiểm tra pending notifications khớp số mốc còn lại ở tương lai; xóa lịch thi → pending notifications bị hủy sạch.
   - Chuyển đủ 5 Preset → kiểm tra ma trận điểm khớp [Product Spec §2](../flexgpa_product_spec.md).
   - Mở Custom Scale Editor → nhân bản từ HUTECH, thử cố tình tạo khoảng hở (`7.6` và `7.8`) → báo lỗi chặn lưu; sửa lại hợp lệ và lưu → quay sang Tab 2 xác nhận quy đổi đúng theo thang Custom vừa tạo.
-- [ ] Commit: `feat(T06): implement exam schedule CRUD, local notifications and 5+1 custom grading scale editor`.
+- [x] Commit: `feat(T06): implement exam schedule CRUD, local notifications and 5+1 custom grading scale editor`.

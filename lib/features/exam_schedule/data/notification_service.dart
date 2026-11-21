@@ -93,9 +93,9 @@ class NotificationService {
     return false;
   }
 
-  /// Calculates a deterministic notification ID for an exam milestone.
+  /// Calculates a deterministic 32-bit signed notification ID for an exam milestone.
   static int generateNotificationId(String examId, int offset) {
-    final int baseHash = examId.hashCode.abs() % 100000;
+    final int baseHash = examId.hashCode.abs() % 200000000;
     return (baseHash * 10) + (offset % 10);
   }
 

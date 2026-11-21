@@ -209,6 +209,18 @@ class _ExamItemCard extends StatelessWidget {
   final VoidCallback onToggleComplete;
   final VoidCallback onDelete;
 
+  static String _formatRemainingTime(Duration remaining, String formattedDate) {
+    if (remaining.inSeconds <= 0) return formattedDate;
+    if (remaining.inDays >= 1) {
+      return 'Còn ${remaining.inDays} ngày • $formattedDate';
+    }
+    if (remaining.inHours >= 1) {
+      return 'Còn ${remaining.inHours} giờ • $formattedDate';
+    }
+    final int mins = remaining.inMinutes < 1 ? 1 : remaining.inMinutes;
+    return 'Còn $mins phút • $formattedDate';
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -308,9 +320,7 @@ class _ExamItemCard extends StatelessWidget {
                                     : scheme.onSurfaceVariant,
                               ),
                               Text(
-                                remaining.inSeconds > 0
-                                    ? 'Còn ${remaining.inDays} ngày • $formattedDate'
-                                    : formattedDate,
+                                _formatRemainingTime(remaining, formattedDate),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   fontWeight: isUrgent
                                       ? FontWeight.w700

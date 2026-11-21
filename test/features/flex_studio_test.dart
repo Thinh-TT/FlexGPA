@@ -448,6 +448,21 @@ void main() {
           capturedRef.read(flexStudioControllerProvider).selectedPalette.id,
           'cyber_neon',
         );
+
+        // Update header metadata (semesterLabel & facultyName)
+        controller.updateHeaderMetadata(
+          semesterLabel: 'HK 2026.3',
+          facultyName: 'Khoa Công Nghệ Thông Tin',
+        );
+        await tester.pumpAndSettle();
+        expect(
+          capturedRef.read(flexStudioControllerProvider).payload.semesterLabel,
+          'HK 2026.3',
+        );
+        expect(
+          capturedRef.read(flexStudioControllerProvider).payload.facultyName,
+          'Khoa Công Nghệ Thông Tin',
+        );
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();

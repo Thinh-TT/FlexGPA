@@ -30,7 +30,35 @@ class StudioEditorDockState extends State<StudioEditorDock> {
   _EditorTab _currentTab = _EditorTab.meme;
   StickerCategory? _selectedCategory;
   final TextEditingController _customTextController = TextEditingController();
+  late final TextEditingController _semesterController;
+  late final TextEditingController _facultyController;
   bool _customTextIsDark = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _semesterController = TextEditingController(
+      text: widget.viewState.payload.semesterLabel,
+    );
+    _facultyController = TextEditingController(
+      text: widget.viewState.payload.facultyName,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant StudioEditorDock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final String newSem = widget.viewState.payload.semesterLabel;
+    if (newSem != oldWidget.viewState.payload.semesterLabel &&
+        _semesterController.text != newSem) {
+      _semesterController.text = newSem;
+    }
+    final String newFac = widget.viewState.payload.facultyName;
+    if (newFac != oldWidget.viewState.payload.facultyName &&
+        _facultyController.text != newFac) {
+      _facultyController.text = newFac;
+    }
+  }
 
   void switchToTab(int tabIndex) {
     if (tabIndex == 1) {
@@ -41,6 +69,8 @@ class StudioEditorDockState extends State<StudioEditorDock> {
   @override
   void dispose() {
     _customTextController.dispose();
+    _semesterController.dispose();
+    _facultyController.dispose();
     super.dispose();
   }
 
@@ -559,11 +589,12 @@ class StudioEditorDockState extends State<StudioEditorDock> {
       key: const ValueKey('tab_text'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Row 1: Custom Text Sticker Input
         Row(
           children: [
             Expanded(
               child: SizedBox(
-                height: 38,
+                height: 36,
                 child: TextField(
                   controller: _customTextController,
                   style: const TextStyle(
@@ -578,8 +609,8 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                       color: Colors.grey.shade500,
                     ),
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                      horizontal: 10,
+                      vertical: 6,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -593,44 +624,124 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             // Light / Dark style toggle
             IconButton(
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              padding: EdgeInsets.zero,
               icon: Text(
                 _customTextIsDark ? '🌙' : '☀️',
-                style: const TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: 15),
               ),
               tooltip: 'Style nền sáng / tối',
               onPressed: () {
                 setState(() => _customTextIsDark = !_customTextIsDark);
               },
             ),
+            const SizedBox(width: 4),
             // Add button
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4F46E5),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+            SizedBox(
+              height: 36,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF4F46E5),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                onPressed: () {
+                  final String text = _customTextController.text.trim();
+                  if (text.isNotEmpty) {
+                    widget.controller.addCustomTextSticker(
+                      text,
+                      isDark: _customTextIsDark,
+                    );
+                    _customTextController.clear();
+                  }
+                },
+                child: const Text(
+                  'Dán',
+                  style: TextStyle(
+                    fontFamily: AppConstants.fontFamily,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
-              onPressed: () {
-                final String text = _customTextController.text.trim();
-                if (text.isNotEmpty) {
-                  widget.controller.addCustomTextSticker(
-                    text,
-                    isDark: _customTextIsDark,
-                  );
-                  _customTextController.clear();
-                }
-              },
-              child: const Text(
-                'Dán',
-                style: TextStyle(
-                  fontFamily: AppConstants.fontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // Row 2: Quick Card Header Editors (Semester Label & Faculty Name)
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: SizedBox(
+                height: 34,
+                child: TextField(
+                  controller: _semesterController,
+                  onChanged: (String val) {
+                    widget.controller.updateHeaderMetadata(
+                      semesterLabel: val.trim().isEmpty
+                          ? AppConstants.defaultSemesterLabel
+                          : val.trim(),
+                    );
+                  },
+                  style: const TextStyle(
+                    fontFamily: AppConstants.fontFamily,
+                    fontSize: 11,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Học kỳ trên thẻ',
+                    labelStyle: const TextStyle(fontSize: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 3,
+              child: SizedBox(
+                height: 34,
+                child: TextField(
+                  controller: _facultyController,
+                  onChanged: (String val) {
+                    widget.controller.updateHeaderMetadata(
+                      facultyName: val.trim(),
+                    );
+                  },
+                  style: const TextStyle(
+                    fontFamily: AppConstants.fontFamily,
+                    fontSize: 11,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Tên Khoa / Ngành (tùy chọn)',
+                    hintText: 'VD: Khoa CNTT',
+                    labelStyle: const TextStyle(fontSize: 10),
+                    hintStyle: TextStyle(
+                      fontSize: 10,
+                      color: Colors.grey.shade500,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
                 ),
               ),
             ),
