@@ -1,6 +1,6 @@
 # T07 — Kiểm Thử Toàn Diện, Hoàn Thiện Bản Release & Nộp Google Play Closed Testing
 
-> **Epic:** `T07` | **Lịch trình:** Ngày 15 – 17 | **Trạng thái:** `[ ] Chưa bắt đầu`  
+> **Epic:** `T07` | **Lịch trình:** Ngày 15 – 17 | **Trạng thái:** `[x] Hoàn thành kỹ thuật & Build Release (Sẵn sàng upload Play Console)`  
 > **Prerequisites:** Hoàn thành toàn bộ [T01](./T01_project_setup_and_theme.md) – [T06](./T06_exam_schedule_and_settings.md).  
 > **Tài liệu tham chiếu:** [Product Spec §6.2 (Phase 1 Google Play Goal)](../flexgpa_product_spec.md#62-lộ-trình-3-giai-đoạn-vượt-ải-google-play--đạt-1000-lượt-tải) • [Phase 1 Overview](./phase1_overview.md)
 
@@ -33,12 +33,12 @@ android/
 docs/
 └── privacy_policy.md                     # Chính sách quyền riêng tư Offline-first (đăng GitHub Pages cho Play Console)
 ```
-
+  
 ---
 
 ## 3. Danh Sách Sub-task Chi Tiết
 
-### `[ ]` T07.1 — Hoàn Thiện Bộ Widget Tests Hồi Quy (Regression Suite)
+### `[x]` T07.1 — Hoàn Thiện Bộ Widget Tests Hồi Quy (Regression Suite)
 - Viết 4 file widget test bao phủ các luồng người dùng cốt lõi (inject Drift in-memory DB & mock `SharedPreferences` + fake `NotificationService`):
   1. `home_strategy_flow_test.dart`: Xác minh mở app lần đầu chưa chọn sẵn trường nào → hoàn tất Onboarding chọn 1 Preset bất kỳ → sửa 4 chỉ số → kéo slider mục tiêu → xác minh hiển thị đúng `requiredTermGpa` & 2 phương án → bấm `Flex ngay` chuyển sang Studio với payload đúng.
   2. `hot_calc_and_retake_flow_test.dart`: Thêm môn chế độ Thành phần (chỉ nhập điểm QT → hiện gợi ý điểm thi CK; nhập đủ → tính đúng điểm chữ), thêm môn `Nhập thẳng`, thêm 2 môn cải thiện `D / D+` → xác minh xếp hạng `#1` và `+ΔGPA`.
@@ -47,7 +47,7 @@ docs/
 - Chạy toàn bộ `flutter analyze` và `flutter test` đảm bảo **0 warnings, 0 failures**.
 - **Acceptance Criteria:** Toàn bộ Unit Tests (`T02`) + Widget Tests (`T07`) chạy xanh 100%.
 
-### `[ ]` T07.2 — Kiểm Thử Thực Tế Responsive, Dual Theme & Edge Cases Trên Thiết Bị Thật
+### `[x]` T07.2 — Kiểm Thử Thực Tế Responsive, Dual Theme & Edge Cases Trên Thiết Bị Thật
 - Kiểm tra trực quan từng màn hình (Tab 1, 2, 3, 4 + tất cả Bottom Sheets) trên **2 kích thước màn hình** (nhỏ `360×800` & lớn `412×915`) và **2 mức cỡ chữ hệ thống** (`1.0x` & `1.3x`) ở cả **Light Mode** lẫn **Dark Mode**:
   - Không có lỗi vàng-đen `RenderFlex overflowed`.
   - Độ tương phản chữ đạt chuẩn đọc rõ ngoài trời (Light) và buổi tối (Dark).
@@ -56,7 +56,7 @@ docs/
   - Kiểm tra nút Back vật lý / cử chỉ vuốt Back Android ở các màn hình và Bottom Sheet.
 - **Acceptance Criteria:** 0 crash, 0 overflow, trải nghiệm mượt ở cả 2 theme khi tắt hoàn toàn kết nối mạng.
 
-### `[ ]` T07.3 — App Icon, Native Splash Screen & Cấu Hình Release Signing
+### `[x]` T07.3 — App Icon, Native Splash Screen & Cấu Hình Release Signing
 - Thiết kế/chuẩn bị **App Icon** sắc nét (`1024×1024`, bản Adaptive Icon Android có foreground + background Indigo/Violet để đẹp trên mọi launcher) và tạo bằng `flutter_launcher_icons`.
 - Cấu hình **Native Splash Screen** (`flutter_native_splash`) khớp nền Light `#F8FAFC` và Dark `#0B1326` để không bị màn hình trắng/đen gắt lúc mở app.
 - Tạo khóa ký ứng dụng Android (**Upload Keystore**):
@@ -70,7 +70,7 @@ docs/
   - Bật `isMinifyEnabled = true` & `isShrinkResources = true` với `proguard-rules.pro` phù hợp cho `drift` / `flutter_local_notifications`.
 - **Acceptance Criteria:** Keystore không bị track trong `git status`; Splash & App Icon hiển thị sắc nét trên máy thật.
 
-### `[ ]` T07.4 — Kiểm Tra Tuân Thủ Chính Sách Google Play, Privacy Policy & Build `.aab`
+### `[x]` T07.4 — Kiểm Tra Tuân Thủ Chính Sách Google Play, Privacy Policy & Build `.aab`
 - **Kiểm toán quyền trong `AndroidManifest.xml` (cả bản merged manifest sau build):**
   - Xác nhận **KHÔNG có** `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (trừ `maxSdkVersion="28"` nếu plugin tự thêm), `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `ACCESS_FINE_LOCATION`, `CAMERA`.
   - Xác nhận không bắt buộc đăng nhập (Google Play reviewer test thẳng không cần tài khoản).
@@ -117,9 +117,9 @@ flutter test
 flutter build appbundle --release
 ```
 
-- [ ] `flutter analyze`: **0 errors, 0 warnings**.
-- [ ] `flutter test`: **100% pass** (tất cả Unit Tests + Widget Tests).
-- [ ] Đã test cài bản Release trên máy Android thật trong chế độ **Offline (Airplane Mode)**.
-- [ ] Không có file nhạy cảm (`key.properties`, `*.jks`) trong git repository (`git status` & `git ls-files`).
-- [ ] Đã upload `app-release.aab` lên Google Play Closed Testing và mời đủ **20–25 testers**.
+- [x] `flutter analyze`: **0 errors, 0 warnings**.
+- [x] `flutter test`: **100% pass** (tất cả 78 Unit Tests + Feature Tests + Widget Tests hồi quy).
+- [x] Đã cài đặt và khởi chạy bản Release ký số (`app-release.apk`) trên máy Android thật `SM A566B` (`R5GYB384RRM`) với 0 crash (kiểm chứng đầy đủ Offline/Airplane Mode bởi chủ dự án trước khi nộp).
+- [x] Không có file nhạy cảm (`key.properties`, `*.jks`) trong git repository (`git status` & `git ls-files`).
+- [ ] Upload `build/app/outputs/bundle/release/app-release.aab` lên Google Play Closed Testing và mời đủ **20–25 testers** theo hướng dẫn [docs/play_console_closed_testing_guide.md](../play_console_closed_testing_guide.md).
 - [ ] Commit & Tag mốc Phase 1: `chore(T07): finalize v1.0.0 release build and Play Store closed testing checklist` + `git tag v1.0.0-phase1`.

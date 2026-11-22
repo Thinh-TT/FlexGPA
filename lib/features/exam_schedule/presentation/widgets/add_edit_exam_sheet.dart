@@ -232,12 +232,14 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    widget.exam == null
-                        ? 'Thêm Lịch Thi / Đồ Án'
-                        : 'Sửa Lịch Thi / Đồ Án',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                  Expanded(
+                    child: Text(
+                      widget.exam == null
+                          ? 'Thêm Lịch Thi / Đồ Án'
+                          : 'Sửa Lịch Thi / Đồ Án',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -303,7 +305,10 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                     child: OutlinedButton.icon(
                       onPressed: _pickDate,
                       icon: const Icon(Icons.calendar_today_rounded, size: 18),
-                      label: Text(dateFormat.format(_selectedDateTime)),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(dateFormat.format(_selectedDateTime)),
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppConstants.spaceSm),
@@ -311,7 +316,10 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                     child: OutlinedButton.icon(
                       onPressed: _pickTime,
                       icon: const Icon(Icons.access_time_rounded, size: 18),
-                      label: Text(timeFormat.format(_selectedDateTime)),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(timeFormat.format(_selectedDateTime)),
+                      ),
                     ),
                   ),
                 ],

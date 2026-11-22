@@ -133,11 +133,13 @@ class _ExamTimelineListState extends ConsumerState<ExamTimelineList> {
                     color: scheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    'Đã hoàn thành / Đã qua (${completedOrPast.length})',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurfaceVariant,
+                  Expanded(
+                    child: Text(
+                      'Đã hoàn thành / Đã qua (${completedOrPast.length})',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],

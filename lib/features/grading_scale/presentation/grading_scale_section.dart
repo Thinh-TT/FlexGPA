@@ -81,10 +81,12 @@ class GradingScaleSection extends ConsumerWidget {
                 ),
               ),
               if (activeScale != null)
-                GradeBadge(
-                  label: activeScale.shortLabel,
-                  tone: GradeBadgeTone.safe,
-                  compact: true,
+                Flexible(
+                  child: GradeBadge(
+                    label: activeScale.shortLabel,
+                    tone: GradeBadgeTone.safe,
+                    compact: true,
+                  ),
                 )
               else
                 const GradeBadge(
