@@ -252,13 +252,15 @@ class _CustomScaleEditorSheetState
                     const SizedBox(height: 10),
 
                     // Process Weight Chips
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
-                        Expanded(
-                          child: Text(
-                            'Tỷ lệ QT/CK mặc định:',
-                            style: theme.textTheme.bodyMedium,
-                          ),
+                        Text(
+                          'Tỷ lệ QT/CK mặc định:',
+                          style: theme.textTheme.bodyMedium,
                         ),
                         Wrap(
                           spacing: 6,
@@ -293,8 +295,11 @@ class _CustomScaleEditorSheetState
                     const Divider(height: 20),
 
                     // Tiers Section Header & Action Buttons
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         Text(
                           'Danh Sách Bậc Điểm (${_tiers.length} bậc)',
@@ -302,7 +307,9 @@ class _CustomScaleEditorSheetState
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
                           children: [
                             OutlinedButton.icon(
                               onPressed: _autoChainTiers,
@@ -314,7 +321,6 @@ class _CustomScaleEditorSheetState
                                     const EdgeInsets.symmetric(horizontal: 8),
                               ),
                             ),
-                            const SizedBox(width: 6),
                             FilledButton.tonalIcon(
                               onPressed: _addNewTier,
                               icon: const Icon(Icons.add, size: 14),
@@ -469,6 +475,7 @@ class _CustomScaleEditorSheetState
                     const SizedBox(height: 12),
                     DropdownButtonFormField<GradePassStatus>(
                       initialValue: status,
+                      isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Trạng thái'),
                       items: const [
                         DropdownMenuItem(
