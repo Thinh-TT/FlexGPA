@@ -11,7 +11,7 @@
 
 | Hạng mục | Lựa chọn đã chốt | Ghi chú kỹ thuật & Google Play Compliance |
 | :--- | :--- | :--- |
-| **SDK** | Flutter `3.50.0` (stable) / Dart `3.14.0` | Android `minSdk = 24`, `targetSdk = 35`, hỗ trợ cả iOS. |
+| **SDK** | Flutter `3.50.0` (stable) / Dart `3.14.0` | Android `minSdk = 24`, `targetSdk = 36`, `compileSdk = 37`, hỗ trợ cả iOS. |
 | **State Management** | `flutter_riverpod` (`^2.6.x`) | Quản lý reactive state cho Theme, Grading Scale, Profile, Courses, Studio, Exams. |
 | **Local Database** | `drift` + `drift_flutter` + `sqlite3_flutter_libs` | Offline-first SQLite có type-safety, dễ viết unit test in-memory (`NativeDatabase.memory()`). |
 | **Key-Value Storage** | `shared_preferences` | Lưu ThemeMode, Active Scale ID (**để trống `null` lúc mới mở để user tự chọn**), 4 chỉ số nền tảng, cờ Onboarding, cấu hình làm tròn `0.5`. |
@@ -20,7 +20,7 @@
 | **Studio & Export** | `RepaintBoundary` + `gal` + `share_plus` + `path_provider` + `barcode_widget` | Lưu ảnh qua MediaStore (`gal`), **không xin** `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE`. |
 | **Local Notification** | `flutter_local_notifications` + `timezone` | Dùng `AndroidScheduleMode.inexactAllowWhileIdle`, **không xin** `SCHEDULE_EXACT_ALARM`. |
 | **Testing & Tooling** | `flutter_test`, `mocktail`, `drift_dev`, `build_runner`, `flutter_lints` | Bắt buộc pass `flutter analyze` + `flutter test` cuối mỗi Epic. |
-| **Application ID** | `com.flexgpa.app` *(placeholder — cập nhật trước khi tạo App trên Play Console nếu dùng domain riêng)* | `versionName: 1.0.0`, `versionCode: 1`. |
+| **Application ID** | `com.flexgpa.app` *(placeholder — cập nhật trước khi tạo App trên Play Console nếu dùng domain riêng)* | `versionName: 1.0.0`, `versionCode: 2`. |
 
 ---
 
