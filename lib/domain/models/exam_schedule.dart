@@ -1,4 +1,7 @@
-/// An upcoming exam or project deadline tracked with countdown and local reminders.
+import 'package:flexgpa/domain/models/exam_target_insight.dart';
+
+/// An upcoming exam or project deadline tracked with countdown, local reminders,
+/// optional link to a Tab 2 semester course, and quick study checklist.
 class ExamSchedule {
   const ExamSchedule({
     required this.id,
@@ -12,6 +15,9 @@ class ExamSchedule {
     this.reminderEnabled = true,
     this.isCompleted = false,
     this.notificationIds = const <int>[],
+    this.linkedCourseId,
+    this.targetTierLetter,
+    this.studyChecklist = const <ExamChecklistItem>[],
     required this.createdAt,
   });
 
@@ -26,7 +32,21 @@ class ExamSchedule {
   final bool reminderEnabled;
   final bool isCompleted;
   final List<int> notificationIds;
+
+  /// Soft reference to [TermCourse.id] in Tab 2 (`null` for standalone exams).
+  final String? linkedCourseId;
+
+  /// Preferred letter-grade tier (e.g. 'A', 'B+') highlighted on countdown cards.
+  final String? targetTierLetter;
+
+  /// Lightweight study checklist items (up to 8 recommended).
+  final List<ExamChecklistItem> studyChecklist;
   final DateTime createdAt;
+
+  bool get hasChecklist => studyChecklist.isNotEmpty;
+
+  int get completedChecklistCount =>
+      studyChecklist.where((ExamChecklistItem item) => item.isDone).length;
 
   ExamSchedule copyWith({
     String? id,
@@ -40,6 +60,9 @@ class ExamSchedule {
     bool? reminderEnabled,
     bool? isCompleted,
     List<int>? notificationIds,
+    String? Function()? linkedCourseId,
+    String? Function()? targetTierLetter,
+    List<ExamChecklistItem>? studyChecklist,
     DateTime? createdAt,
   }) {
     return ExamSchedule(
@@ -54,6 +77,11 @@ class ExamSchedule {
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       isCompleted: isCompleted ?? this.isCompleted,
       notificationIds: notificationIds ?? this.notificationIds,
+      linkedCourseId:
+          linkedCourseId != null ? linkedCourseId() : this.linkedCourseId,
+      targetTierLetter:
+          targetTierLetter != null ? targetTierLetter() : this.targetTierLetter,
+      studyChecklist: studyChecklist ?? this.studyChecklist,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -73,6 +101,9 @@ class ExamSchedule {
         other.reminderEnabled == reminderEnabled &&
         other.isCompleted == isCompleted &&
         _intListEquals(other.notificationIds, notificationIds) &&
+        other.linkedCourseId == linkedCourseId &&
+        other.targetTierLetter == targetTierLetter &&
+        _checklistEquals(other.studyChecklist, studyChecklist) &&
         other.createdAt == createdAt;
   }
 
@@ -89,11 +120,23 @@ class ExamSchedule {
     reminderEnabled,
     isCompleted,
     Object.hashAll(notificationIds),
+    linkedCourseId,
+    targetTierLetter,
+    Object.hashAll(studyChecklist),
     createdAt,
   );
 }
 
 bool _intListEquals(List<int> a, List<int> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+bool _checklistEquals(List<ExamChecklistItem> a, List<ExamChecklistItem> b) {
   if (identical(a, b)) return true;
   if (a.length != b.length) return false;
   for (int i = 0; i < a.length; i++) {

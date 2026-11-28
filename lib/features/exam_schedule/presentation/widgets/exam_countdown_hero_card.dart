@@ -5,14 +5,19 @@ import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/flex_card.dart';
 import 'package:flexgpa/core/widgets/grade_badge.dart';
 import 'package:flexgpa/domain/models/exam_schedule.dart';
+import 'package:flexgpa/domain/models/exam_target_insight.dart';
+import 'package:flexgpa/domain/models/gpa_calculation_results.dart';
+import 'package:flexgpa/features/exam_schedule/data/calendar_export_service.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/exam_schedule_controller.dart';
+import 'package:flexgpa/features/onboarding/presentation/quick_university_setup_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// In-app live countdown hero card showing remaining time (Days : Hours : Minutes)
-/// to the earliest upcoming exam or project deadline.
+/// In-app live countdown hero card showing remaining time (Days : Hours : Minutes),
+/// target final-exam score insight, study checklist progress, and 1-tap calendar export.
 class ExamCountdownHeroCard extends ConsumerStatefulWidget {
   const ExamCountdownHeroCard({
     super.key,
@@ -30,6 +35,7 @@ class ExamCountdownHeroCard extends ConsumerStatefulWidget {
 
 class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
   Timer? _timer;
+  bool _isChecklistExpanded = false;
 
   @override
   void initState() {
@@ -61,6 +67,34 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
     return upcoming.first;
   }
 
+  Future<void> _exportExamToCalendar(
+    ExamSchedule exam,
+    ExamTargetInsight? insight,
+  ) async {
+    unawaited(HapticFeedback.selectionClick());
+    final CalendarExportResult result = await ref
+        .read(examScheduleControllerProvider.notifier)
+        .exportToCalendar(exam, insight);
+
+    if (!mounted) return;
+    final String message = switch (result) {
+      CalendarExportResult.openedCalendarApp =>
+        'Đã mở ứng dụng Lịch điện thoại với thông tin môn thi!',
+      CalendarExportResult.sharedIcsFile =>
+        'Đã tạo file lịch (.ics) — chọn ứng dụng Lịch để lưu!',
+      CalendarExportResult.failed =>
+        'Không thể mở ứng dụng Lịch trên thiết bị này.',
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -71,6 +105,11 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
     if (earliest == null) {
       return _buildEmptyHeroCard(context, theme, scheme, flex);
     }
+
+    final Map<String, ExamTargetInsight> insights = ref.watch(
+      examTargetInsightsProvider,
+    );
+    final ExamTargetInsight? insight = insights[earliest.id];
 
     final Duration remaining = earliest.examDateTime.difference(DateTime.now());
     final int days = remaining.inDays;
@@ -138,7 +177,9 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Đã gửi thông báo test cục bộ thành công!'),
+                        content: Text(
+                          'Đã gửi thông báo test cục bộ thành công!',
+                        ),
                         duration: Duration(seconds: 2),
                       ),
                     );
@@ -255,8 +296,67 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
               ),
             ],
           ),
+
+          // Battle Target Banner (when linked to a Tab 2 course)
+          if (insight != null &&
+              insight.status != ExamTargetStatus.unlinked) ...[
+            const SizedBox(height: AppConstants.spaceSm),
+            _BattleTargetBanner(
+              exam: earliest,
+              insight: insight,
+              onSelectTargetTier: (String tierLetter) {
+                unawaited(HapticFeedback.selectionClick());
+                unawaited(
+                  ref
+                      .read(examScheduleControllerProvider.notifier)
+                      .updateTargetTier(earliest, tierLetter),
+                );
+              },
+              onGoEnterProcessScore: () {
+                context.go('${AppConstants.routeCalcRetake}?section=hot');
+              },
+              onSelectScale: () {
+                unawaited(
+                  showQuickUniversitySetupSheet(context, isOnboarding: false),
+                );
+              },
+            ),
+          ],
+
+          // Mini Study Checklist (when exam has checklist items)
+          if (earliest.hasChecklist) ...[
+            const SizedBox(height: AppConstants.spaceSm),
+            _HeroChecklistBox(
+              exam: earliest,
+              isExpanded: _isChecklistExpanded,
+              onToggleExpand: () {
+                setState(() => _isChecklistExpanded = !_isChecklistExpanded);
+              },
+              onToggleItem: (String itemId) {
+                unawaited(HapticFeedback.selectionClick());
+                unawaited(
+                  ref
+                      .read(examScheduleControllerProvider.notifier)
+                      .toggleChecklistItem(earliest, itemId),
+                );
+              },
+            ),
+          ],
+
           const SizedBox(height: AppConstants.spaceSm),
-          const Divider(height: 16),
+
+          // 1-Tap Export to Device Calendar Button
+          OutlinedButton.icon(
+            onPressed: () => _exportExamToCalendar(earliest, insight),
+            icon: const Icon(Icons.event_available_rounded, size: 18),
+            label: const Text('Thêm vào Lịch điện thoại'),
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              minimumSize: const Size.fromHeight(40),
+            ),
+          ),
+
+          const Divider(height: 20),
 
           // Automatic Reminder Switch Row
           Row(
@@ -302,7 +402,8 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
     ColorScheme scheme,
     FlexThemeExtension flex,
   ) {
-    final bool hasFinishedAll = widget.exams.isNotEmpty &&
+    final bool hasFinishedAll =
+        widget.exams.isNotEmpty &&
         widget.exams.every((ExamSchedule e) => e.isCompleted);
 
     return FlexCard(
@@ -337,7 +438,7 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
           Text(
             hasFinishedAll
                 ? 'Tất cả các môn thi/đồ án đã được đánh dấu hoàn thành.'
-                : 'Thêm lịch thi để xem đồng hồ đếm ngược và nhận thông báo nhắc trước 3 ngày, 1 ngày, 2 giờ.',
+                : 'Thêm lịch thi (hoặc chọn nhanh từ môn học Tab 2) để xem đếm ngược và điểm thi CK mục tiêu.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -349,6 +450,267 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Thêm lịch thi mới'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BattleTargetBanner extends StatelessWidget {
+  const _BattleTargetBanner({
+    required this.exam,
+    required this.insight,
+    required this.onSelectTargetTier,
+    required this.onGoEnterProcessScore,
+    required this.onSelectScale,
+  });
+
+  final ExamSchedule exam;
+  final ExamTargetInsight insight;
+  final ValueChanged<String> onSelectTargetTier;
+  final VoidCallback onGoEnterProcessScore;
+  final VoidCallback onSelectScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final FlexThemeExtension flex = context.flexTheme;
+
+    Color bgColor = scheme.primaryContainer.withValues(alpha: 0.45);
+    Color borderColor = scheme.primary.withValues(alpha: 0.25);
+    Color fgColor = scheme.primary;
+    IconData leadingIcon = Icons.track_changes_rounded;
+
+    if (insight.status == ExamTargetStatus.targetComputed &&
+        insight.primaryHint != null) {
+      final FinalExamHint hint = insight.primaryHint!;
+      if (hint.alreadyGuaranteed) {
+        bgColor = flex.gradeSafeBg;
+        borderColor = flex.gradeSafeColor.withValues(alpha: 0.35);
+        fgColor = flex.gradeSafeColor;
+        leadingIcon = Icons.verified_rounded;
+      } else if (hint.isImpossible) {
+        bgColor = flex.gradeWarningBg;
+        borderColor = flex.gradeWarningColor.withValues(alpha: 0.35);
+        fgColor = flex.gradeWarningColor;
+        leadingIcon = Icons.warning_amber_rounded;
+      }
+    } else if (insight.status == ExamTargetStatus.alreadyGraded) {
+      bgColor = flex.gradeSafeBg;
+      borderColor = flex.gradeSafeColor.withValues(alpha: 0.3);
+      fgColor = flex.gradeSafeColor;
+      leadingIcon = Icons.check_circle_outline_rounded;
+    } else if (insight.status == ExamTargetStatus.noScaleSelected ||
+        insight.status == ExamTargetStatus.missingProcessScore ||
+        insight.status == ExamTargetStatus.directModeCourse) {
+      bgColor = flex.subtleSurface;
+      borderColor = flex.cardBorder;
+      fgColor = scheme.onSurface;
+      leadingIcon = Icons.tips_and_updates_outlined;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(leadingIcon, size: 18, color: fgColor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              insight.shortSummary,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: fgColor,
+              ),
+            ),
+          ),
+          if (insight.status == ExamTargetStatus.targetComputed &&
+              insight.selectableHints.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            PopupMenuButton<String>(
+              tooltip: 'Đổi hạng mục tiêu',
+              onSelected: onSelectTargetTier,
+              itemBuilder: (BuildContext ctx) {
+                return insight.selectableHints
+                    .map((FinalExamHint h) {
+                      final String scoreText = h.alreadyGuaranteed
+                          ? 'Đã chắc ✓'
+                          : h.isImpossible
+                          ? 'Vượt 10.0'
+                          : 'CK ≥ ${h.requiredFinalScore.toStringAsFixed(1)}';
+                      return PopupMenuItem<String>(
+                        value: h.targetTier.letter,
+                        child: Text('${h.targetTier.letter} — $scoreText'),
+                      );
+                    })
+                    .toList(growable: false);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: flex.cardSurface,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Mục tiêu: ${insight.primaryHint!.targetTier.letter}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: fgColor,
+                      ),
+                    ),
+                    Icon(Icons.arrow_drop_down_rounded, size: 16, color: fgColor),
+                  ],
+                ),
+              ),
+            ),
+          ] else if (insight.status == ExamTargetStatus.missingProcessScore) ...[
+            const SizedBox(width: 6),
+            TextButton(
+              onPressed: onGoEnterProcessScore,
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Nhập QT →'),
+            ),
+          ] else if (insight.status == ExamTargetStatus.noScaleSelected) ...[
+            const SizedBox(width: 6),
+            TextButton(
+              onPressed: onSelectScale,
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Chọn thang'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroChecklistBox extends StatelessWidget {
+  const _HeroChecklistBox({
+    required this.exam,
+    required this.isExpanded,
+    required this.onToggleExpand,
+    required this.onToggleItem,
+  });
+
+  final ExamSchedule exam;
+  final bool isExpanded;
+  final VoidCallback onToggleExpand;
+  final ValueChanged<String> onToggleItem;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final FlexThemeExtension flex = context.flexTheme;
+
+    final int total = exam.studyChecklist.length;
+    final int done = exam.completedChecklistCount;
+    final double progress = total > 0 ? done / total : 0.0;
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: flex.subtleSurface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+        border: Border.all(color: flex.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onToggleExpand,
+            borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.checklist_rounded,
+                  size: 17,
+                  color: scheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Ôn tập: $done/$total mục đã xong',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Icon(
+                  isExpanded
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppConstants.radiusFull),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 5,
+            ),
+          ),
+          if (isExpanded) ...[
+            const SizedBox(height: 6),
+            for (final ExamChecklistItem item in exam.studyChecklist)
+              InkWell(
+                onTap: () => onToggleItem(item.id),
+                borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Icon(
+                        item.isDone
+                            ? Icons.check_box_rounded
+                            : Icons.check_box_outline_blank_rounded,
+                        size: 18,
+                        color: item.isDone
+                            ? flex.gradeSafeColor
+                            : scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            decoration: item.isDone
+                                ? TextDecoration.lineThrough
+                                : null,
+                            color: item.isDone
+                                ? scheme.onSurfaceVariant
+                                : scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );

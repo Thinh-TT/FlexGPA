@@ -2,7 +2,14 @@ import 'dart:async';
 
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
+import 'package:flexgpa/data/preferences/app_settings_repository.dart';
+import 'package:flexgpa/data/repositories/term_course_repository.dart';
+import 'package:flexgpa/domain/engines/hot_calc_engine.dart';
 import 'package:flexgpa/domain/models/exam_schedule.dart';
+import 'package:flexgpa/domain/models/exam_target_insight.dart';
+import 'package:flexgpa/domain/models/gpa_calculation_results.dart';
+import 'package:flexgpa/domain/models/grading_scale.dart';
+import 'package:flexgpa/domain/models/term_course.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/exam_schedule_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,45 +18,69 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Modal bottom sheet for adding or editing an exam/project deadline.
+///
+/// Optionally accepts [initialCourse] (from Tab 2 shortcut) to pre-link and
+/// auto-fill course metadata.
 Future<void> showAddEditExamSheet(
   BuildContext context, {
   ExamSchedule? exam,
+  TermCourse? initialCourse,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (BuildContext sheetCtx) {
-      return AddEditExamSheet(exam: exam);
+      return AddEditExamSheet(
+        exam: exam,
+        initialCourse: initialCourse,
+      );
     },
   );
 }
 
 class AddEditExamSheet extends ConsumerStatefulWidget {
-  const AddEditExamSheet({super.key, this.exam});
+  const AddEditExamSheet({
+    super.key,
+    this.exam,
+    this.initialCourse,
+  });
 
   final ExamSchedule? exam;
+  final TermCourse? initialCourse;
 
   @override
   ConsumerState<AddEditExamSheet> createState() => _AddEditExamSheetState();
 }
 
 class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
+  static const int _maxChecklistItems = 8;
+  static const List<String> _defaultChecklistTemplates = <String>[
+    'Tổng hợp slide & đề cương',
+    'Xem lại bài tập / lab trọng tâm',
+    'Làm thử đề thi năm trước',
+  ];
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final Uuid _uuid = const Uuid();
 
   late TextEditingController _subjectNameCtrl;
   late TextEditingController _courseCodeCtrl;
   late TextEditingController _creditsCtrl;
   late TextEditingController _roomCtrl;
   late TextEditingController _customWeightCtrl;
+  final TextEditingController _newChecklistCtrl = TextEditingController();
 
   late DateTime _selectedDateTime;
   late String _selectedType;
   late String _selectedWeight;
   late bool _reminderEnabled;
+  String? _linkedCourseId;
+  String? _targetTierLetter;
+  late List<ExamChecklistItem> _checklist;
   bool _isSaving = false;
 
-  final List<String> _quickWeightPresets = [
+  final List<String> _quickWeightPresets = <String>[
     '50% CK',
     '30% GK',
     'Báo cáo Đồ án',
@@ -60,10 +91,18 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
   void initState() {
     super.initState();
     final ExamSchedule? e = widget.exam;
-    _subjectNameCtrl = TextEditingController(text: e?.subjectName ?? '');
-    _courseCodeCtrl = TextEditingController(text: e?.courseCode ?? '');
-    _creditsCtrl =
-        TextEditingController(text: e?.credits != null ? '${e!.credits}' : '');
+    final TermCourse? c = widget.initialCourse;
+
+    _subjectNameCtrl = TextEditingController(
+      text: e?.subjectName ?? c?.name ?? '',
+    );
+    _courseCodeCtrl = TextEditingController(
+      text: e?.courseCode ?? c?.courseCode ?? '',
+    );
+    final int? initCredits = e?.credits ?? c?.credits;
+    _creditsCtrl = TextEditingController(
+      text: initCredits != null ? '$initCredits' : '',
+    );
     _roomCtrl = TextEditingController(text: e?.room ?? '');
     _customWeightCtrl = TextEditingController();
 
@@ -72,11 +111,13 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
       _selectedType = e.examType;
       _selectedWeight = e.weightLabel;
       _reminderEnabled = e.reminderEnabled;
+      _linkedCourseId = e.linkedCourseId;
+      _targetTierLetter = e.targetTierLetter;
+      _checklist = List<ExamChecklistItem>.from(e.studyChecklist);
       if (!_quickWeightPresets.contains(e.weightLabel)) {
         _customWeightCtrl.text = e.weightLabel;
       }
     } else {
-      // Default to 3 days from now at 08:00 AM.
       final DateTime now = DateTime.now();
       _selectedDateTime = DateTime(
         now.year,
@@ -88,6 +129,12 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
       _selectedType = 'Thi cuối kỳ';
       _selectedWeight = '50% CK';
       _reminderEnabled = true;
+      _linkedCourseId = c?.id;
+      _targetTierLetter = null;
+      _checklist = <ExamChecklistItem>[];
+      if (c != null) {
+        _applyCourseWeight(c);
+      }
     }
   }
 
@@ -98,7 +145,71 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
     _creditsCtrl.dispose();
     _roomCtrl.dispose();
     _customWeightCtrl.dispose();
+    _newChecklistCtrl.dispose();
     super.dispose();
+  }
+
+  void _applyCourseWeight(TermCourse course) {
+    if (course.inputMode == CourseInputMode.component) {
+      final int ckPct = (course.finalWeight * 100).round();
+      final String label = '$ckPct% CK';
+      if (_quickWeightPresets.contains(label)) {
+        _selectedWeight = label;
+        _customWeightCtrl.clear();
+      } else {
+        _selectedWeight = label;
+        _customWeightCtrl.text = label;
+      }
+    } else {
+      _selectedWeight = 'Thi cuối kỳ';
+      _customWeightCtrl.text = 'Thi cuối kỳ';
+    }
+  }
+
+  void _selectLinkedCourse(TermCourse? course) {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      if (course == null) {
+        _linkedCourseId = null;
+        _targetTierLetter = null;
+        return;
+      }
+      _linkedCourseId = course.id;
+      _subjectNameCtrl.text = course.name;
+      _courseCodeCtrl.text = course.courseCode ?? '';
+      _creditsCtrl.text = '${course.credits}';
+      _applyCourseWeight(course);
+    });
+  }
+
+  void _addDefaultChecklistItems() {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      for (final String title in _defaultChecklistTemplates) {
+        if (_checklist.length >= _maxChecklistItems) break;
+        _checklist.add(
+          ExamChecklistItem(
+            id: _uuid.v4(),
+            title: title,
+          ),
+        );
+      }
+    });
+  }
+
+  void _addCustomChecklistItem() {
+    final String text = _newChecklistCtrl.text.trim();
+    if (text.isEmpty || _checklist.length >= _maxChecklistItems) return;
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      _checklist.add(
+        ExamChecklistItem(
+          id: _uuid.v4(),
+          title: text,
+        ),
+      );
+      _newChecklistCtrl.clear();
+    });
   }
 
   Future<void> _pickDate() async {
@@ -161,7 +272,7 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
 
     if (widget.exam == null) {
       final ExamSchedule newExam = ExamSchedule(
-        id: const Uuid().v4(),
+        id: _uuid.v4(),
         subjectName: _subjectNameCtrl.text.trim(),
         courseCode: courseCode,
         credits: credits,
@@ -174,6 +285,9 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
         reminderEnabled: _reminderEnabled,
         isCompleted: false,
         notificationIds: const <int>[],
+        linkedCourseId: _linkedCourseId,
+        targetTierLetter: _linkedCourseId != null ? _targetTierLetter : null,
+        studyChecklist: List<ExamChecklistItem>.unmodifiable(_checklist),
         createdAt: DateTime.now(),
       );
 
@@ -192,6 +306,10 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
         examType: _selectedType,
         weightLabel: finalWeight,
         reminderEnabled: _reminderEnabled,
+        linkedCourseId: () => _linkedCourseId,
+        targetTierLetter: () =>
+            _linkedCourseId != null ? _targetTierLetter : null,
+        studyChecklist: List<ExamChecklistItem>.unmodifiable(_checklist),
       );
 
       await ref.read(examScheduleControllerProvider.notifier).updateExam(
@@ -204,6 +322,14 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
     Navigator.of(context).pop();
   }
 
+  TermCourse? _findLinkedCourse(List<TermCourse> courses) {
+    if (_linkedCourseId == null) return null;
+    for (final TermCourse c in courses) {
+      if (c.id == _linkedCourseId) return c;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -211,6 +337,24 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
     final FlexThemeExtension flex = context.flexTheme;
     final DateFormat dateFormat = DateFormat('dd/MM/yyyy');
     final DateFormat timeFormat = DateFormat('HH:mm');
+
+    final List<TermCourse> termCourses =
+        ref.watch(termCoursesStreamProvider).value ?? const <TermCourse>[];
+    final GradingScale? activeScale = ref.watch(activeGradingScaleProvider);
+    final TermCourse? linkedCourse = _findLinkedCourse(termCourses);
+
+    final List<FinalExamHint> targetPreviewHints =
+        (linkedCourse != null &&
+            activeScale != null &&
+            linkedCourse.hasOnlyProcessScore)
+        ? HotCalcEngine.calculateFinalExamHints(
+            processScore: linkedCourse.processScore!,
+            processWeight: linkedCourse.processWeight,
+            finalWeight: linkedCourse.finalWeight,
+            applyHalfRounding: linkedCourse.applyHalfRounding,
+            scale: activeScale,
+          )
+        : const <FinalExamHint>[];
 
     final bool isPast = _selectedDateTime.isBefore(DateTime.now());
 
@@ -249,6 +393,117 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                 ],
               ),
               const SizedBox(height: AppConstants.spaceSm),
+
+              // Quick Course Link Picker (when Tab 2 has courses)
+              if (termCourses.isNotEmpty) ...[
+                Text(
+                  '🔗 Liên kết nhanh môn kỳ này (Tab 2)',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Tự nhập độc lập'),
+                        selected: _linkedCourseId == null,
+                        onSelected: (_) => _selectLinkedCourse(null),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const SizedBox(width: 6),
+                      for (final TermCourse c in termCourses) ...[
+                        ChoiceChip(
+                          avatar: Icon(
+                            _linkedCourseId == c.id
+                                ? Icons.link_rounded
+                                : Icons.menu_book_outlined,
+                            size: 16,
+                          ),
+                          label: Text(c.name),
+                          selected: _linkedCourseId == c.id,
+                          onSelected: (_) => _selectLinkedCourse(c),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                    ],
+                  ),
+                ),
+                if (targetPreviewHints.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(
+                        AppConstants.radiusDefault,
+                      ),
+                      border: Border.all(
+                        color: scheme.primary.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '🎯 Đang có điểm QT ${linkedCourse!.processScore!.toStringAsFixed(1)} • Chọn hạng mục tiêu:',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            ChoiceChip(
+                              label: const Text('Tự động'),
+                              selected: _targetTierLetter == null,
+                              onSelected: (_) =>
+                                  setState(() => _targetTierLetter = null),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            for (final FinalExamHint hint
+                                in targetPreviewHints.take(5))
+                              ChoiceChip(
+                                label: Text(
+                                  hint.alreadyGuaranteed
+                                      ? '${hint.targetTier.letter} (Chắc ✓)'
+                                      : hint.isImpossible
+                                      ? '${hint.targetTier.letter} (>10)'
+                                      : '${hint.targetTier.letter} (≥ ${hint.requiredFinalScore.toStringAsFixed(1)})',
+                                ),
+                                selected:
+                                    _targetTierLetter?.toUpperCase() ==
+                                    hint.targetTier.letter.toUpperCase(),
+                                onSelected: (_) => setState(
+                                  () =>
+                                      _targetTierLetter = hint.targetTier.letter,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else if (linkedCourse != null &&
+                    linkedCourse.inputMode == CourseInputMode.component &&
+                    linkedCourse.processScore == null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    '💡 Đã liên kết môn "${linkedCourse.name}". Khi bạn nhập điểm quá trình ở Tab 2, điểm CK cần đạt sẽ tự hiện ở đây.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppConstants.spaceSm),
+              ],
 
               // Subject Name
               TextFormField(
@@ -329,7 +584,7 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                 Text(
                   '⚠️ Lịch thi này nằm ở quá khứ. Hệ thống sẽ không kích hoạt thông báo nhắc nhở.',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.amber[800],
+                    color: flex.gradeWarningColor,
                   ),
                 ),
               ],
@@ -361,7 +616,8 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                   for (final String weight in _quickWeightPresets)
                     ChoiceChip(
                       label: Text(weight),
-                      selected: _selectedWeight == weight &&
+                      selected:
+                          _selectedWeight == weight &&
                           _customWeightCtrl.text.isEmpty,
                       onSelected: (bool selected) {
                         setState(() {
@@ -380,6 +636,124 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                   labelText: 'Hoặc tự nhập hình thức / ghi chú khác',
                   hintText: 'Ví dụ: Vấn đáp 40%',
                   isDense: true,
+                ),
+              ),
+              const SizedBox(height: AppConstants.spaceSm),
+
+              // Study Checklist Section (Optional)
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: flex.subtleSurface,
+                  borderRadius: BorderRadius.circular(
+                    AppConstants.radiusDefault,
+                  ),
+                  border: Border.all(color: flex.cardBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '📝 Checklist ôn thi (${_checklist.length}/$_maxChecklistItems)',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (_checklist.isEmpty)
+                          TextButton.icon(
+                            onPressed: _addDefaultChecklistItems,
+                            style: TextButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(Icons.auto_fix_high_rounded, size: 15),
+                            label: const Text('Tạo 3 việc mẫu'),
+                          ),
+                      ],
+                    ),
+                    if (_checklist.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      for (int i = 0; i < _checklist.length; i++)
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: _checklist[i].isDone,
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              onChanged: (bool? checked) {
+                                setState(() {
+                                  _checklist[i] = _checklist[i].copyWith(
+                                    isDone: checked == true,
+                                  );
+                                });
+                              },
+                            ),
+                            Expanded(
+                              child: Text(
+                                _checklist[i].title,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  decoration: _checklist[i].isDone
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints(
+                                minWidth: 28,
+                                minHeight: 28,
+                              ),
+                              padding: EdgeInsets.zero,
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                              onPressed: () {
+                                setState(() => _checklist.removeAt(i));
+                              },
+                            ),
+                          ],
+                        ),
+                    ],
+                    if (_checklist.length < _maxChecklistItems) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _newChecklistCtrl,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _addCustomChecklistItem(),
+                              decoration: const InputDecoration(
+                                hintText: 'Thêm việc cần ôn (vd: Ôn chương 4)',
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 8,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          IconButton.filledTonal(
+                            tooltip: 'Thêm vào checklist',
+                            onPressed: _addCustomChecklistItem,
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: AppConstants.spaceSm),
@@ -438,9 +812,11 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(widget.exam == null
-                        ? 'Lưu lịch thi'
-                        : 'Cập nhật lịch thi'),
+                    : Text(
+                        widget.exam == null
+                            ? 'Lưu lịch thi'
+                            : 'Cập nhật lịch thi',
+                      ),
               ),
             ],
           ),

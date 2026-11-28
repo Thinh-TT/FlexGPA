@@ -2536,6 +2536,40 @@ class $ExamSchedulesTable extends ExamSchedules
         requiredDuringInsert: false,
         defaultValue: const Constant('[]'),
       );
+  static const VerificationMeta _linkedCourseIdMeta = const VerificationMeta(
+    'linkedCourseId',
+  );
+  @override
+  late final GeneratedColumn<String> linkedCourseId = GeneratedColumn<String>(
+    'linked_course_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetTierLetterMeta = const VerificationMeta(
+    'targetTierLetter',
+  );
+  @override
+  late final GeneratedColumn<String> targetTierLetter = GeneratedColumn<String>(
+    'target_tier_letter',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _studyChecklistJsonMeta =
+      const VerificationMeta('studyChecklistJson');
+  @override
+  late final GeneratedColumn<String> studyChecklistJson =
+      GeneratedColumn<String>(
+        'study_checklist_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2560,6 +2594,9 @@ class $ExamSchedulesTable extends ExamSchedules
     reminderEnabled,
     isCompleted,
     notificationIdsJson,
+    linkedCourseId,
+    targetTierLetter,
+    studyChecklistJson,
     createdAt,
   ];
   @override
@@ -2667,6 +2704,33 @@ class $ExamSchedulesTable extends ExamSchedules
         ),
       );
     }
+    if (data.containsKey('linked_course_id')) {
+      context.handle(
+        _linkedCourseIdMeta,
+        linkedCourseId.isAcceptableOrUnknown(
+          data['linked_course_id']!,
+          _linkedCourseIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_tier_letter')) {
+      context.handle(
+        _targetTierLetterMeta,
+        targetTierLetter.isAcceptableOrUnknown(
+          data['target_tier_letter']!,
+          _targetTierLetterMeta,
+        ),
+      );
+    }
+    if (data.containsKey('study_checklist_json')) {
+      context.handle(
+        _studyChecklistJsonMeta,
+        studyChecklistJson.isAcceptableOrUnknown(
+          data['study_checklist_json']!,
+          _studyChecklistJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2728,6 +2792,18 @@ class $ExamSchedulesTable extends ExamSchedules
         DriftSqlType.string,
         data['${effectivePrefix}notification_ids_json'],
       )!,
+      linkedCourseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}linked_course_id'],
+      ),
+      targetTierLetter: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_tier_letter'],
+      ),
+      studyChecklistJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}study_checklist_json'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2753,6 +2829,9 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
   final bool reminderEnabled;
   final bool isCompleted;
   final String notificationIdsJson;
+  final String? linkedCourseId;
+  final String? targetTierLetter;
+  final String studyChecklistJson;
   final DateTime createdAt;
   const ExamScheduleRow({
     required this.id,
@@ -2766,6 +2845,9 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
     required this.reminderEnabled,
     required this.isCompleted,
     required this.notificationIdsJson,
+    this.linkedCourseId,
+    this.targetTierLetter,
+    required this.studyChecklistJson,
     required this.createdAt,
   });
   @override
@@ -2786,6 +2868,13 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
     map['reminder_enabled'] = Variable<bool>(reminderEnabled);
     map['is_completed'] = Variable<bool>(isCompleted);
     map['notification_ids_json'] = Variable<String>(notificationIdsJson);
+    if (!nullToAbsent || linkedCourseId != null) {
+      map['linked_course_id'] = Variable<String>(linkedCourseId);
+    }
+    if (!nullToAbsent || targetTierLetter != null) {
+      map['target_tier_letter'] = Variable<String>(targetTierLetter);
+    }
+    map['study_checklist_json'] = Variable<String>(studyChecklistJson);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -2807,6 +2896,13 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
       reminderEnabled: Value(reminderEnabled),
       isCompleted: Value(isCompleted),
       notificationIdsJson: Value(notificationIdsJson),
+      linkedCourseId: linkedCourseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedCourseId),
+      targetTierLetter: targetTierLetter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetTierLetter),
+      studyChecklistJson: Value(studyChecklistJson),
       createdAt: Value(createdAt),
     );
   }
@@ -2830,6 +2926,11 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
       notificationIdsJson: serializer.fromJson<String>(
         json['notificationIdsJson'],
       ),
+      linkedCourseId: serializer.fromJson<String?>(json['linkedCourseId']),
+      targetTierLetter: serializer.fromJson<String?>(json['targetTierLetter']),
+      studyChecklistJson: serializer.fromJson<String>(
+        json['studyChecklistJson'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2848,6 +2949,9 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
       'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
       'isCompleted': serializer.toJson<bool>(isCompleted),
       'notificationIdsJson': serializer.toJson<String>(notificationIdsJson),
+      'linkedCourseId': serializer.toJson<String?>(linkedCourseId),
+      'targetTierLetter': serializer.toJson<String?>(targetTierLetter),
+      'studyChecklistJson': serializer.toJson<String>(studyChecklistJson),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -2864,6 +2968,9 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
     bool? reminderEnabled,
     bool? isCompleted,
     String? notificationIdsJson,
+    Value<String?> linkedCourseId = const Value.absent(),
+    Value<String?> targetTierLetter = const Value.absent(),
+    String? studyChecklistJson,
     DateTime? createdAt,
   }) => ExamScheduleRow(
     id: id ?? this.id,
@@ -2877,6 +2984,13 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
     isCompleted: isCompleted ?? this.isCompleted,
     notificationIdsJson: notificationIdsJson ?? this.notificationIdsJson,
+    linkedCourseId: linkedCourseId.present
+        ? linkedCourseId.value
+        : this.linkedCourseId,
+    targetTierLetter: targetTierLetter.present
+        ? targetTierLetter.value
+        : this.targetTierLetter,
+    studyChecklistJson: studyChecklistJson ?? this.studyChecklistJson,
     createdAt: createdAt ?? this.createdAt,
   );
   ExamScheduleRow copyWithCompanion(ExamSchedulesCompanion data) {
@@ -2906,6 +3020,15 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
       notificationIdsJson: data.notificationIdsJson.present
           ? data.notificationIdsJson.value
           : this.notificationIdsJson,
+      linkedCourseId: data.linkedCourseId.present
+          ? data.linkedCourseId.value
+          : this.linkedCourseId,
+      targetTierLetter: data.targetTierLetter.present
+          ? data.targetTierLetter.value
+          : this.targetTierLetter,
+      studyChecklistJson: data.studyChecklistJson.present
+          ? data.studyChecklistJson.value
+          : this.studyChecklistJson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2924,6 +3047,9 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('notificationIdsJson: $notificationIdsJson, ')
+          ..write('linkedCourseId: $linkedCourseId, ')
+          ..write('targetTierLetter: $targetTierLetter, ')
+          ..write('studyChecklistJson: $studyChecklistJson, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -2942,6 +3068,9 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
     reminderEnabled,
     isCompleted,
     notificationIdsJson,
+    linkedCourseId,
+    targetTierLetter,
+    studyChecklistJson,
     createdAt,
   );
   @override
@@ -2959,6 +3088,9 @@ class ExamScheduleRow extends DataClass implements Insertable<ExamScheduleRow> {
           other.reminderEnabled == this.reminderEnabled &&
           other.isCompleted == this.isCompleted &&
           other.notificationIdsJson == this.notificationIdsJson &&
+          other.linkedCourseId == this.linkedCourseId &&
+          other.targetTierLetter == this.targetTierLetter &&
+          other.studyChecklistJson == this.studyChecklistJson &&
           other.createdAt == this.createdAt);
 }
 
@@ -2974,6 +3106,9 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
   final Value<bool> reminderEnabled;
   final Value<bool> isCompleted;
   final Value<String> notificationIdsJson;
+  final Value<String?> linkedCourseId;
+  final Value<String?> targetTierLetter;
+  final Value<String> studyChecklistJson;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const ExamSchedulesCompanion({
@@ -2988,6 +3123,9 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
     this.reminderEnabled = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.notificationIdsJson = const Value.absent(),
+    this.linkedCourseId = const Value.absent(),
+    this.targetTierLetter = const Value.absent(),
+    this.studyChecklistJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3003,6 +3141,9 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
     this.reminderEnabled = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.notificationIdsJson = const Value.absent(),
+    this.linkedCourseId = const Value.absent(),
+    this.targetTierLetter = const Value.absent(),
+    this.studyChecklistJson = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3024,6 +3165,9 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
     Expression<bool>? reminderEnabled,
     Expression<bool>? isCompleted,
     Expression<String>? notificationIdsJson,
+    Expression<String>? linkedCourseId,
+    Expression<String>? targetTierLetter,
+    Expression<String>? studyChecklistJson,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -3040,6 +3184,10 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
       if (isCompleted != null) 'is_completed': isCompleted,
       if (notificationIdsJson != null)
         'notification_ids_json': notificationIdsJson,
+      if (linkedCourseId != null) 'linked_course_id': linkedCourseId,
+      if (targetTierLetter != null) 'target_tier_letter': targetTierLetter,
+      if (studyChecklistJson != null)
+        'study_checklist_json': studyChecklistJson,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3057,6 +3205,9 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
     Value<bool>? reminderEnabled,
     Value<bool>? isCompleted,
     Value<String>? notificationIdsJson,
+    Value<String?>? linkedCourseId,
+    Value<String?>? targetTierLetter,
+    Value<String>? studyChecklistJson,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -3072,6 +3223,9 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       isCompleted: isCompleted ?? this.isCompleted,
       notificationIdsJson: notificationIdsJson ?? this.notificationIdsJson,
+      linkedCourseId: linkedCourseId ?? this.linkedCourseId,
+      targetTierLetter: targetTierLetter ?? this.targetTierLetter,
+      studyChecklistJson: studyChecklistJson ?? this.studyChecklistJson,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3115,6 +3269,15 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
         notificationIdsJson.value,
       );
     }
+    if (linkedCourseId.present) {
+      map['linked_course_id'] = Variable<String>(linkedCourseId.value);
+    }
+    if (targetTierLetter.present) {
+      map['target_tier_letter'] = Variable<String>(targetTierLetter.value);
+    }
+    if (studyChecklistJson.present) {
+      map['study_checklist_json'] = Variable<String>(studyChecklistJson.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3138,6 +3301,9 @@ class ExamSchedulesCompanion extends UpdateCompanion<ExamScheduleRow> {
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('notificationIdsJson: $notificationIdsJson, ')
+          ..write('linkedCourseId: $linkedCourseId, ')
+          ..write('targetTierLetter: $targetTierLetter, ')
+          ..write('studyChecklistJson: $studyChecklistJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4650,6 +4816,9 @@ typedef $$ExamSchedulesTableCreateCompanionBuilder =
       Value<bool> reminderEnabled,
       Value<bool> isCompleted,
       Value<String> notificationIdsJson,
+      Value<String?> linkedCourseId,
+      Value<String?> targetTierLetter,
+      Value<String> studyChecklistJson,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -4666,6 +4835,9 @@ typedef $$ExamSchedulesTableUpdateCompanionBuilder =
       Value<bool> reminderEnabled,
       Value<bool> isCompleted,
       Value<String> notificationIdsJson,
+      Value<String?> linkedCourseId,
+      Value<String?> targetTierLetter,
+      Value<String> studyChecklistJson,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -4731,6 +4903,21 @@ class $$ExamSchedulesTableFilterComposer
 
   ColumnFilters<String> get notificationIdsJson => $composableBuilder(
     column: $table.notificationIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get linkedCourseId => $composableBuilder(
+    column: $table.linkedCourseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetTierLetter => $composableBuilder(
+    column: $table.targetTierLetter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get studyChecklistJson => $composableBuilder(
+    column: $table.studyChecklistJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4804,6 +4991,21 @@ class $$ExamSchedulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get linkedCourseId => $composableBuilder(
+    column: $table.linkedCourseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetTierLetter => $composableBuilder(
+    column: $table.targetTierLetter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get studyChecklistJson => $composableBuilder(
+    column: $table.studyChecklistJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4866,6 +5068,21 @@ class $$ExamSchedulesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get linkedCourseId => $composableBuilder(
+    column: $table.linkedCourseId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetTierLetter => $composableBuilder(
+    column: $table.targetTierLetter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get studyChecklistJson => $composableBuilder(
+    column: $table.studyChecklistJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -4912,6 +5129,9 @@ class $$ExamSchedulesTableTableManager
                 Value<bool> reminderEnabled = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<String> notificationIdsJson = const Value.absent(),
+                Value<String?> linkedCourseId = const Value.absent(),
+                Value<String?> targetTierLetter = const Value.absent(),
+                Value<String> studyChecklistJson = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamSchedulesCompanion(
@@ -4926,6 +5146,9 @@ class $$ExamSchedulesTableTableManager
                 reminderEnabled: reminderEnabled,
                 isCompleted: isCompleted,
                 notificationIdsJson: notificationIdsJson,
+                linkedCourseId: linkedCourseId,
+                targetTierLetter: targetTierLetter,
+                studyChecklistJson: studyChecklistJson,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -4942,6 +5165,9 @@ class $$ExamSchedulesTableTableManager
                 Value<bool> reminderEnabled = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<String> notificationIdsJson = const Value.absent(),
+                Value<String?> linkedCourseId = const Value.absent(),
+                Value<String?> targetTierLetter = const Value.absent(),
+                Value<String> studyChecklistJson = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => ExamSchedulesCompanion.insert(
@@ -4956,6 +5182,9 @@ class $$ExamSchedulesTableTableManager
                 reminderEnabled: reminderEnabled,
                 isCompleted: isCompleted,
                 notificationIdsJson: notificationIdsJson,
+                linkedCourseId: linkedCourseId,
+                targetTierLetter: targetTierLetter,
+                studyChecklistJson: studyChecklistJson,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

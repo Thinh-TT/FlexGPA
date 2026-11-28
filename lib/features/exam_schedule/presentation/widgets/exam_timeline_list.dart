@@ -4,6 +4,8 @@ import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/grade_badge.dart';
 import 'package:flexgpa/domain/models/exam_schedule.dart';
+import 'package:flexgpa/domain/models/exam_target_insight.dart';
+import 'package:flexgpa/features/exam_schedule/data/calendar_export_service.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/exam_schedule_controller.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/widgets/add_edit_exam_sheet.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +14,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Timeline list of upcoming and completed exams/deadlines with
-/// priority color bars, swipe-to-delete with undo, and tap-to-edit.
+/// priority color bars, target final-score pills, calendar export, and swipe-to-delete.
 class ExamTimelineList extends ConsumerStatefulWidget {
   const ExamTimelineList({super.key, required this.exams});
 
@@ -25,11 +27,43 @@ class ExamTimelineList extends ConsumerStatefulWidget {
 class _ExamTimelineListState extends ConsumerState<ExamTimelineList> {
   bool _isCompletedExpanded = false;
 
+  Future<void> _exportExam(
+    BuildContext context,
+    ExamSchedule exam,
+    ExamTargetInsight? insight,
+  ) async {
+    unawaited(HapticFeedback.selectionClick());
+    final CalendarExportResult result = await ref
+        .read(examScheduleControllerProvider.notifier)
+        .exportToCalendar(exam, insight);
+
+    if (!context.mounted) return;
+    final String message = switch (result) {
+      CalendarExportResult.openedCalendarApp =>
+        'Đã mở Lịch điện thoại cho "${exam.subjectName}"',
+      CalendarExportResult.sharedIcsFile =>
+        'Đã tạo file lịch (.ics) cho "${exam.subjectName}"',
+      CalendarExportResult.failed =>
+        'Không thể mở ứng dụng Lịch trên thiết bị này.',
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     final FlexThemeExtension flex = context.flexTheme;
+    final Map<String, ExamTargetInsight> insights = ref.watch(
+      examTargetInsightsProvider,
+    );
 
     final DateTime now = DateTime.now();
     final List<ExamSchedule> upcoming = widget.exams
@@ -97,11 +131,14 @@ class _ExamTimelineListState extends ConsumerState<ExamTimelineList> {
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (BuildContext ctx, int index) {
               final ExamSchedule exam = upcoming[index];
+              final ExamTargetInsight? insight = insights[exam.id];
               return _ExamItemCard(
                 key: ValueKey<String>(exam.id),
                 exam: exam,
+                insight: insight,
                 isCompleted: false,
                 onTap: () => showAddEditExamSheet(context, exam: exam),
+                onExportCalendar: () => _exportExam(context, exam, insight),
                 onToggleComplete: () {
                   HapticFeedback.selectionClick();
                   ref
@@ -155,11 +192,14 @@ class _ExamTimelineListState extends ConsumerState<ExamTimelineList> {
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (BuildContext ctx, int index) {
                 final ExamSchedule exam = completedOrPast[index];
+                final ExamTargetInsight? insight = insights[exam.id];
                 return _ExamItemCard(
                   key: ValueKey<String>(exam.id),
                   exam: exam,
+                  insight: insight,
                   isCompleted: exam.isCompleted,
                   onTap: () => showAddEditExamSheet(context, exam: exam),
+                  onExportCalendar: () => _exportExam(context, exam, insight),
                   onToggleComplete: () {
                     HapticFeedback.selectionClick();
                     ref
@@ -199,15 +239,19 @@ class _ExamItemCard extends StatelessWidget {
   const _ExamItemCard({
     super.key,
     required this.exam,
+    required this.insight,
     required this.isCompleted,
     required this.onTap,
+    required this.onExportCalendar,
     required this.onToggleComplete,
     required this.onDelete,
   });
 
   final ExamSchedule exam;
+  final ExamTargetInsight? insight;
   final bool isCompleted;
   final VoidCallback onTap;
+  final VoidCallback onExportCalendar;
   final VoidCallback onToggleComplete;
   final VoidCallback onDelete;
 
@@ -233,10 +277,11 @@ class _ExamItemCard extends StatelessWidget {
     final bool isUrgent = remaining.inDays <= 3 && remaining.inSeconds > 0;
     final Color priorityBarColor = isCompleted
         ? scheme.outlineVariant
-        : (isUrgent ? Colors.amber[700]! : scheme.primary);
+        : (isUrgent ? flex.gradeWarningColor : scheme.primary);
 
     final DateFormat dateFormat = DateFormat('dd/MM • HH:mm');
     final String formattedDate = dateFormat.format(exam.examDateTime);
+    final String? compactTarget = insight?.compactBadgeText;
 
     return Dismissible(
       key: ValueKey<String>('dismiss_${exam.id}'),
@@ -318,7 +363,7 @@ class _ExamItemCard extends StatelessWidget {
                                     : Icons.event_outlined,
                                 size: 14,
                                 color: isUrgent
-                                    ? Colors.amber[800]
+                                    ? flex.gradeWarningColor
                                     : scheme.onSurfaceVariant,
                               ),
                               Text(
@@ -328,7 +373,7 @@ class _ExamItemCard extends StatelessWidget {
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                   color: isUrgent
-                                      ? Colors.amber[900]
+                                      ? flex.gradeWarningColor
                                       : scheme.onSurfaceVariant,
                                 ),
                               ),
@@ -341,22 +386,80 @@ class _ExamItemCard extends StatelessWidget {
                                 ),
                             ],
                           ),
+                          if (compactTarget != null || exam.hasChecklist) ...[
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                if (compactTarget != null)
+                                  GradeBadge(
+                                    label: '🎯 $compactTarget',
+                                    tone: insight?.primaryHint?.alreadyGuaranteed ==
+                                                true ||
+                                            insight?.status ==
+                                                ExamTargetStatus.alreadyGraded
+                                        ? GradeBadgeTone.safe
+                                        : insight?.primaryHint?.isImpossible ==
+                                              true
+                                        ? GradeBadgeTone.warning
+                                        : GradeBadgeTone.neutral,
+                                    compact: true,
+                                  ),
+                                if (exam.hasChecklist)
+                                  GradeBadge(
+                                    label:
+                                        '✓ ${exam.completedChecklistCount}/${exam.studyChecklist.length} ôn tập',
+                                    tone: exam.completedChecklistCount ==
+                                            exam.studyChecklist.length
+                                        ? GradeBadgeTone.safe
+                                        : GradeBadgeTone.neutral,
+                                    compact: true,
+                                  ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ),
 
-                  // Completion Check Button
-                  IconButton(
-                    onPressed: onToggleComplete,
-                    icon: Icon(
-                      isCompleted
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      color: isCompleted
-                          ? const Color(0xFF10B981)
-                          : scheme.outline,
-                    ),
+                  // Quick Calendar Export & Completion Buttons
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isCompleted)
+                        IconButton(
+                          tooltip: 'Thêm vào Lịch điện thoại',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints(
+                            minWidth: 34,
+                            minHeight: 34,
+                          ),
+                          padding: EdgeInsets.zero,
+                          onPressed: onExportCalendar,
+                          icon: Icon(
+                            Icons.event_available_outlined,
+                            size: 19,
+                            color: scheme.primary,
+                          ),
+                        ),
+                      IconButton(
+                        tooltip: isCompleted
+                            ? 'Đánh dấu chưa thi'
+                            : 'Đánh dấu hoàn thành',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onToggleComplete,
+                        icon: Icon(
+                          isCompleted
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          color: isCompleted
+                              ? flex.gradeSafeColor
+                              : scheme.outline,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

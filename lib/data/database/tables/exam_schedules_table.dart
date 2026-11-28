@@ -17,6 +17,10 @@ class ExamSchedules extends Table {
       boolean().withDefault(const Constant(false))();
   TextColumn get notificationIdsJson =>
       text().withDefault(const Constant('[]'))();
+  TextColumn get linkedCourseId => text().nullable()();
+  TextColumn get targetTierLetter => text().nullable()();
+  TextColumn get studyChecklistJson =>
+      text().withDefault(const Constant('[]'))();
   DateTimeColumn get createdAt => dateTime()();
 
   @override

@@ -4,9 +4,12 @@ import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/flex_card.dart';
 import 'package:flexgpa/core/widgets/theme_toggle_pill.dart';
+import 'package:flexgpa/domain/models/exam_schedule.dart';
 import 'package:flexgpa/domain/models/gpa_calculation_results.dart';
 import 'package:flexgpa/domain/models/retake_course.dart';
 import 'package:flexgpa/domain/models/term_course.dart';
+import 'package:flexgpa/features/exam_schedule/presentation/exam_schedule_controller.dart';
+import 'package:flexgpa/features/exam_schedule/presentation/widgets/add_edit_exam_sheet.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_payload.dart';
 import 'package:flexgpa/features/hot_calc_retake/domain/hot_calc_studio_mappers.dart';
 import 'package:flexgpa/features/hot_calc_retake/presentation/hot_calc_retake_controller.dart';
@@ -366,6 +369,9 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
     final HotCalcRetakeController controller = ref.read(
       hotCalcRetakeControllerProvider,
     );
+    final Map<String, ExamSchedule> upcomingExamByCourseId = ref.watch(
+      nearestUpcomingExamByCourseIdProvider,
+    );
 
     return SafeArea(
       bottom: false,
@@ -516,6 +522,19 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
                       ? (CourseScoreResult res) =>
                             _addTermCourseToRetake(viewState, res)
                       : null,
+                  linkedUpcomingExam: upcomingExamByCourseId[course.id],
+                  onTapExamShortcut: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    final ExamSchedule? linked =
+                        upcomingExamByCourseId[course.id];
+                    if (linked != null) {
+                      context.go(AppConstants.routeExams);
+                    } else {
+                      unawaited(
+                        showAddEditExamSheet(context, initialCourse: course),
+                      );
+                    }
+                  },
                 ),
                 const SizedBox(height: 12),
               ],

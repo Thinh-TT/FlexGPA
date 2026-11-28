@@ -82,17 +82,18 @@ flowchart TD
 
 ## 4. Ranh Giới Phạm Vi: Phase 1 vs. Phase 2 (Chống Scope Creep)
 
-| Tính năng | Phase 1 (Core MVP) | Phase 2 (Trong 14 ngày chờ duyệt) |
-| :--- | :---: | :---: |
-| Giao diện kép Light Mode (mặc định) & Dark Mode (Cyber Neon) | **Có** | Tinh chỉnh polish theo feedback tester |
-| 5 Preset thang điểm đại học + Preset 6 Custom Scale (**để trống lúc mới mở cho user tự chọn**) | **Có** | Bổ sung thêm preset trường nếu tester đề xuất |
-| Nhập nhanh 4 chỉ số + Chiến lược tổ hợp điểm kỳ tới | **Có** | — |
-| Tính nóng GPA kỳ này (2 chế độ: Điểm thành phần & Nhập thẳng + gợi ý điểm CK tối thiểu) | **Có** | Tùy chọn bật/tắt điểm liệt cuối kỳ cứng |
-| Đề xuất học cải thiện (đặc trị `D`, `D+`, ROI `ΔGPA`) | **Có** | — |
-| FlexGPA Studio: 3 mẫu thẻ (*Receiptify*, *GPA Wrapped*, *Gacha/Quest*) + 15 sticker + Export 9:16 & 1:1 | **Có** | Mẫu thẻ 4 (*Sớ / Bùa Hộ Mệnh*), pack sticker trend mới |
-| FlexGPA Studio: Chèn ảnh cá nhân qua **Android Photo Picker** | **Không** *(ẩn tab Ảnh)* | **Có** |
-| Lịch thi CRUD + In-app Countdown + Local Notification (`3d / 1d / 2h`) | **Có** | — |
-| **Home Screen Widget** (`home_widget`) & Đồng bộ Calendar | **Không** *(không hiển thị nút chết)* | **Có** (`home_widget` bắt buộc; Calendar tùy chọn) |
+> Chi tiết kế hoạch triển khai Phase 2 (chia làm **Chặng 1 `v1.1.0`** và **Chặng 2 `v1.2.0`**) xem tại [phase2_overview.md](./phase2_overview.md).
+
+| Tính năng | Phase 1 (Core MVP `v1.0.0`) | Phase 2 – Chặng 1 (`v1.1.0` • Closed Testing) | Phase 2 – Chặng 2 (`v1.2.0` • Post-Production) |
+| :--- | :---: | :---: | :---: |
+| Giao diện kép Light Mode (mặc định) & Dark Mode (Cyber Neon) | **Có** | Đồng bộ cho Widget & UI mới | Polish theo feedback thực tế |
+| 5 Preset thang điểm đại học + Preset 6 Custom Scale (**để trống lúc mới mở**) | **Có** | — | Mở rộng preset theo góp ý |
+| Nhập nhanh 4 chỉ số + Chiến lược tổ hợp điểm kỳ tới | **Có** | — | Dự báo Trần/Sàn loại bằng tốt nghiệp |
+| Tính nóng GPA kỳ này (Thành phần & Nhập thẳng + gợi ý điểm CK tối thiểu) | **Có** | Lối tắt liên kết Lịch thi trên thẻ môn (`T08`) | Chốt sổ học kỳ & Biểu đồ hành trình GPA |
+| Đề xuất học cải thiện (đặc trị `D`, `D+`, ROI `ΔGPA`) | **Có** | — | Ước tính học phí học lại (`VNĐ / +ΔGPA`) & kiểm tra học bổng |
+| FlexGPA Studio v1: 3 mẫu thẻ + 15 sticker + Export 9:16 & 1:1 | **Có** | — | Studio v2: Mẫu 4 (*Sớ / Bùa Hộ Mệnh*), *Thẻ Khoe Lịch Thi*, *Glow-up*, **Android Photo Picker** |
+| Lịch thi CRUD + In-app Countdown + Local Notification (`3d / 1d / 2h`) | **Có** | **Liên kết môn Tab 2 (hiện điểm CK cần đạt) + Checklist ôn thi + Xuất 1 chạm Lịch điện thoại (`T08`)** | — |
+| **Home Screen Widget** (`home_widget`) đếm ngược kèm điểm mục tiêu | **Không** | **Có (`T09` — Android AppWidget Light/Dark)** | Mở rộng iOS WidgetKit (khi build macOS) |
 
 ---
 

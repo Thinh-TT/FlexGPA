@@ -5,9 +5,12 @@ import 'package:flexgpa/core/theme/theme_provider.dart';
 import 'package:flexgpa/data/database/app_database.dart';
 import 'package:flexgpa/data/repositories/exam_schedule_repository.dart';
 import 'package:flexgpa/data/repositories/grading_scale_repository.dart';
+import 'package:flexgpa/data/repositories/term_course_repository.dart';
 import 'package:flexgpa/domain/engines/preset_grading_scales.dart';
 import 'package:flexgpa/domain/models/exam_schedule.dart';
 import 'package:flexgpa/domain/models/grading_scale.dart';
+import 'package:flexgpa/domain/models/term_course.dart';
+import 'package:flexgpa/features/exam_schedule/data/calendar_export_service.dart';
 import 'package:flexgpa/features/exam_schedule/data/notification_service.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/widgets/add_edit_exam_sheet.dart';
 import 'package:flexgpa/features/grading_scale/presentation/custom_scale_editor_sheet.dart';
@@ -299,6 +302,126 @@ void main() {
               },
             );
           }
+        }
+      },
+    );
+
+    testWidgets(
+      'T08 E2E Flow: Link exam from Tab 2 course -> target final score updates on Hero -> change target tier -> export calendar -> delete course safely',
+      (WidgetTester tester) async {
+        final List<CalendarEventPayload> exportedPayloads =
+            <CalendarEventPayload>[];
+        final CalendarExportService fakeCalendarService = CalendarExportService(
+          nativeInsertHandler: (CalendarEventPayload payload) async {
+            exportedPayloads.add(payload);
+            return true;
+          },
+        );
+
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          AppConstants.prefHasCompletedQuickSetup: true,
+          AppConstants.prefActiveScaleId: PresetGradingScales.hutechId,
+          AppConstants.prefDefaultProcessWeight: 0.5,
+          AppConstants.prefRoundComponentToHalf: true,
+        });
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        final AppDatabase db = AppDatabase(NativeDatabase.memory());
+        final _FakeNotificationService notif = _FakeNotificationService();
+
+        // Seed a Tab 2 course with process score 8.5 (50/50)
+        final TermCourseRepository termRepo = TermCourseRepository(db);
+        await termRepo.upsert(
+          TermCourse(
+            id: 'course-t08',
+            name: 'Cấu trúc dữ liệu',
+            courseCode: 'CNT104',
+            credits: 4,
+            inputMode: CourseInputMode.component,
+            processScore: 8.5,
+            processWeight: 0.5,
+            finalWeight: 0.5,
+            applyHalfRounding: true,
+            updatedAt: DateTime.now(),
+          ),
+        );
+
+        try {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                sharedPreferencesProvider.overrideWithValue(prefs),
+                appDatabaseProvider.overrideWithValue(db),
+                notificationServiceProvider.overrideWithValue(notif),
+                calendarExportServiceProvider.overrideWithValue(
+                  fakeCalendarService,
+                ),
+              ],
+              child: const FlexGpaApp(),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          // 1. Go to Tab 2 (Cải thiện), tap "Đặt lịch thi" on the seeded course
+          await tester.tap(find.text('Cải thiện'));
+          await tester.pumpAndSettle();
+          expect(find.text('Đặt lịch thi'), findsOneWidget);
+
+          await _tapVisible(tester, find.text('Đặt lịch thi'));
+          expect(find.byType(AddEditExamSheet), findsOneWidget);
+
+          // Add 3 sample checklist items & save
+          await _tapVisible(tester, find.text('Tạo 3 việc mẫu'));
+          await _tapVisible(tester, find.text('Lưu lịch thi'));
+          expect(find.byType(AddEditExamSheet), findsNothing);
+
+          // Badge on Tab 2 should now switch to "Xem lịch →"
+          expect(find.text('Xem lịch →'), findsOneWidget);
+
+          // 2. Tap shortcut -> jumps to Tab 4 with Hero Battle Target Banner
+          await _tapVisible(tester, find.text('Xem lịch →'));
+          expect(
+            find.text('Cần thi CK ≥ 8.5 để đạt A (QT: 8.5)'),
+            findsOneWidget,
+          );
+          expect(find.text('Ôn tập: 0/3 mục đã xong'), findsOneWidget);
+
+          // 3. Switch preferred target tier from A -> B+ directly on Hero Card
+          await _tapVisible(tester, find.text('Mục tiêu: A'));
+          await _tapVisible(tester, find.textContaining('B+ — CK ≥ 7.5'));
+          expect(
+            find.text('Cần thi CK ≥ 7.5 để đạt B+ (QT: 8.5)'),
+            findsOneWidget,
+          );
+
+          // 4. Tap 1-tap Calendar Export button
+          await _tapVisible(tester, find.text('Thêm vào Lịch điện thoại'));
+          expect(exportedPayloads.length, 1);
+          expect(exportedPayloads.first.title, '[Thi] Cấu trúc dữ liệu');
+          expect(
+            exportedPayloads.first.description,
+            contains('Cần thi CK ≥ 7.5 để đạt B+'),
+          );
+
+          // 5. Delete linked course in DB -> exam schedule remains intact & crash-free
+          await tester.runAsync(() => termRepo.deleteById('course-t08'));
+          await tester.pumpAndSettle();
+          expect(find.text('Cấu trúc dữ liệu'), findsWidgets);
+          expect(
+            find.text('Cần thi CK ≥ 7.5 để đạt B+ (QT: 8.5)'),
+            findsNothing,
+          );
+          expect(tester.takeException(), isNull);
+        } finally {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpAndSettle();
+          await tester.runAsync(db.close);
         }
       },
     );
