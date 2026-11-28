@@ -8,6 +8,7 @@ import 'package:flexgpa/domain/models/exam_schedule.dart';
 import 'package:flexgpa/features/exam_schedule/data/notification_service.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/widgets/add_edit_exam_sheet.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/widgets/theme_and_weight_card.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,6 +76,7 @@ Future<void> _runExamHarness(
           sharedPreferencesProvider.overrideWithValue(prefs),
           appDatabaseProvider.overrideWithValue(db),
           notificationServiceProvider.overrideWithValue(fakeNotif),
+          splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: Builder(
           builder: (BuildContext context) {
@@ -109,6 +111,9 @@ void main() {
       await _runExamHarness(
         tester,
         body: (prefs, db, notif) async {
+          await tester.tap(find.text('Cài đặt'));
+          await tester.pumpAndSettle();
+
           expect(find.byType(ThemeAndWeightCard), findsOneWidget);
           expect(
             prefs.getString(AppConstants.prefThemeMode) ?? 'light',
@@ -138,16 +143,21 @@ void main() {
       await _runExamHarness(
         tester,
         body: (prefs, db, notif) async {
+          await tester.tap(find.text('Cài đặt'));
+          await tester.pumpAndSettle();
+
           // Initial state: defaultProcessWeight is null
           expect(prefs.getDouble(AppConstants.prefDefaultProcessWeight), isNull);
-          expect(find.text('Chưa chọn tỷ lệ thành phần mặc định — Hãy chọn nhanh bên dưới hoặc chọn trường ở phần Thang điểm.'), findsOneWidget);
+          expect(find.text('Chọn tỷ lệ mặc định cho môn mới'), findsOneWidget);
 
           // Tap 50/50 chip
+          await tester.ensureVisible(find.text('50/50'));
           await tester.tap(find.text('50/50'));
           await tester.pumpAndSettle();
           expect(prefs.getDouble(AppConstants.prefDefaultProcessWeight), 0.50);
 
           // Tap 40/60 chip
+          await tester.ensureVisible(find.text('40/60'));
           await tester.tap(find.text('40/60'));
           await tester.pumpAndSettle();
           expect(prefs.getDouble(AppConstants.prefDefaultProcessWeight), 0.40);
@@ -164,8 +174,8 @@ void main() {
         body: (prefs, db, notif) async {
           expect(find.text('Chưa có lịch thi hay hạn chót nào'), findsOneWidget);
 
-          // Tap "+ Thêm lịch" button in header
-          await tester.tap(find.text('+ Thêm lịch'));
+          // Tap "Thêm" button in header
+          await tester.tap(find.text('Thêm'));
           await tester.pumpAndSettle();
 
           expect(find.byType(AddEditExamSheet), findsOneWidget);
@@ -307,6 +317,9 @@ void main() {
       await _runExamHarness(
         tester,
         body: (prefs, db, notif) async {
+          await tester.tap(find.text('Cài đặt'));
+          await tester.pumpAndSettle();
+
           expect(prefs.getString(AppConstants.prefActiveScaleId), isNull);
           expect(find.text('Chưa chọn thang điểm trường'), findsOneWidget);
 
@@ -329,6 +342,9 @@ void main() {
       await _runExamHarness(
         tester,
         body: (prefs, db, notif) async {
+          await tester.tap(find.text('Cài đặt'));
+          await tester.pumpAndSettle();
+
           expect(prefs.getBool(AppConstants.prefRoundComponentToHalf) ?? false, isFalse);
 
           // Find switch in GradingScaleSection
@@ -388,13 +404,19 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          // Switch to Dark Mode
+          // Switch to Settings sub-tab and toggle Dark Mode
+          await tester.ensureVisible(find.text('Cài đặt'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Cài đặt'));
+          await tester.pumpAndSettle();
+
+          await tester.ensureVisible(find.text('Tối'));
           await tester.tap(find.text('Tối'));
           await tester.pumpAndSettle();
 
           await tester.drag(
             find.byKey(const PageStorageKey<String>('exam_schedule_scroll')),
-            const Offset(0, 300),
+            const Offset(0, -300),
           );
           await tester.pumpAndSettle();
         },

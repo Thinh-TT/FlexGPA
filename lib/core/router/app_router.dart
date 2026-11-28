@@ -4,6 +4,9 @@ import 'package:flexgpa/features/exam_schedule/presentation/exam_schedule_screen
 import 'package:flexgpa/features/flex_studio/presentation/flex_studio_screen.dart';
 import 'package:flexgpa/features/home_strategy/presentation/home_strategy_screen.dart';
 import 'package:flexgpa/features/hot_calc_retake/presentation/hot_calc_retake_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/school_setup_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/welcome_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,12 +16,28 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'rootNavigator',
 );
 
-/// Application router with 4-tab [StatefulShellRoute.indexedStack].
+/// Application router with onboarding routes (Splash -> Welcome -> School Setup)
+/// and 4-tab [StatefulShellRoute.indexedStack].
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: AppConstants.routeHome,
+    initialLocation: AppConstants.routeSplash,
     routes: [
+      GoRoute(
+        path: AppConstants.routeSplash,
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppConstants.routeWelcome,
+        name: 'welcome',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: AppConstants.routeSchoolSetup,
+        name: 'school-setup',
+        builder: (context, state) => const SchoolSetupScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return FlexShellScaffold(navigationShell: navigationShell);
@@ -86,17 +105,17 @@ class _NavTabSpec {
 
 const List<_NavTabSpec> _navTabs = <_NavTabSpec>[
   _NavTabSpec(
-    label: 'Tính GPA',
+    label: 'Tổng quan',
     icon: Icons.calculate_outlined,
     activeIcon: Icons.calculate_rounded,
   ),
   _NavTabSpec(
-    label: 'Cải thiện',
+    label: 'Học phần',
     icon: Icons.trending_up_rounded,
     activeIcon: Icons.trending_up_rounded,
   ),
   _NavTabSpec(
-    label: 'Flex Studio',
+    label: 'Studio',
     icon: Icons.auto_awesome_outlined,
     activeIcon: Icons.auto_awesome_rounded,
     showHotBadge: true,

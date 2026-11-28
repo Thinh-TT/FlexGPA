@@ -10,7 +10,9 @@ import 'package:flexgpa/domain/models/gpa_calculation_results.dart';
 import 'package:flexgpa/features/exam_schedule/data/notification_service.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_payload.dart';
 import 'package:flexgpa/features/home_strategy/presentation/widgets/quick_metric_edit_sheet.dart';
-import 'package:flexgpa/features/onboarding/presentation/quick_university_setup_sheet.dart';
+import 'package:flexgpa/features/onboarding/presentation/school_setup_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/welcome_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +49,7 @@ Future<void> _runHomeRegressionHarness(
           sharedPreferencesProvider.overrideWithValue(prefs),
           appDatabaseProvider.overrideWithValue(db),
           notificationServiceProvider.overrideWithValue(notif),
+          splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: Builder(
           builder: (BuildContext context) {
@@ -84,8 +87,12 @@ void main() {
         await _runHomeRegressionHarness(
           tester,
           body: (SharedPreferences prefs, AppDatabase db) async {
-            // 1. Verify first launch shows Onboarding with NO pre-selected school
-            expect(find.byType(QuickUniversitySetupSheet), findsOneWidget);
+            // 1. Verify first launch shows Welcome -> Full-screen SchoolSetup with NO pre-selected school
+            expect(find.byType(WelcomeScreen), findsOneWidget);
+            await tester.tap(find.text('Bắt đầu'));
+            await tester.pumpAndSettle();
+
+            expect(find.byType(SchoolSetupScreen), findsOneWidget);
             expect(prefs.getString(AppConstants.prefActiveScaleId), isNull);
             expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
 
@@ -96,13 +103,19 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
 
-            await tester.tap(find.text('Bắt đầu ngay (Không cần đăng nhập)'));
+            await tester.tap(find.text('Tiếp tục'));
             await tester.pumpAndSettle();
 
-            expect(find.byType(QuickUniversitySetupSheet), findsNothing);
+            expect(find.byType(SchoolSetupScreen), findsNothing);
             expect(
               prefs.getString(AppConstants.prefActiveScaleId),
               PresetGradingScales.standardPlusId,
+            );
+
+            // Sample badge is visible before user edits metrics
+            expect(
+              find.text('Số mẫu • Chạm để nhập số của bạn'),
+              findsOneWidget,
             );
 
             // 3. Edit 4 foundational metrics via QuickMetricEditSheet
@@ -123,6 +136,11 @@ void main() {
             await tester.pumpAndSettle();
 
             expect(find.byType(QuickMetricEditSheet), findsNothing);
+            // Sample badge automatically hides after user saves metrics
+            expect(
+              find.text('Số mẫu • Chạm để nhập số của bạn'),
+              findsNothing,
+            );
             expect(find.text('18 TC'), findsOneWidget);
             expect(find.text('3.15'), findsWidgets);
 
@@ -158,10 +176,7 @@ void main() {
             await tester.tap(find.text('Flex ngay'));
             await tester.pumpAndSettle();
 
-            expect(
-              find.text('Xưởng Chế Thẻ Điểm & Meme Viral'),
-              findsOneWidget,
-            );
+            expect(find.text('Flex Studio'), findsOneWidget);
             final ProviderContainer container = ProviderScope.containerOf(
               tester.element(find.byType(FlexGpaApp)),
             );

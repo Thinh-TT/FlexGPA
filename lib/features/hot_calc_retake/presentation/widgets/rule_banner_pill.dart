@@ -51,11 +51,13 @@ class RuleBannerPill extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Chưa chọn thang điểm trường — Chạm để chọn trước khi tính điểm',
+                    'Chưa chọn thang điểm trường',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: flex.gradeWarningColor,
                       fontWeight: FontWeight.w700,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 6),

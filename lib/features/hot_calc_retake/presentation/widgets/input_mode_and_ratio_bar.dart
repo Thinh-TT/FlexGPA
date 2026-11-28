@@ -181,44 +181,37 @@ class InputModeAndRatioBar extends StatelessWidget {
           ),
         ),
         if (selectedMode == CourseInputMode.component) ...[
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final double qt in _presetWeights)
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final double qt in _presetWeights) ...[
+                  _RatioChip(
+                    label: '${(qt * 100).round()}/${100 - (qt * 100).round()}',
+                    isSelected:
+                        defaultProcessWeight != null &&
+                        (defaultProcessWeight! - qt).abs() < 0.005,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onRatioSelected(qt);
+                    },
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 _RatioChip(
-                  label:
-                      '${(qt * 100).round()}% - ${100 - (qt * 100).round()}%',
-                  isSelected:
-                      defaultProcessWeight != null &&
-                      (defaultProcessWeight! - qt).abs() < 0.005,
+                  label: _isCustomWeightSelected
+                      ? '⚙️ ${_ratioLabel!}'
+                      : '⚙️ Tùy chỉnh',
+                  isSelected: _isCustomWeightSelected,
                   onTap: () {
                     HapticFeedback.selectionClick();
-                    onRatioSelected(qt);
+                    _openCustomWeightDialog(context);
                   },
                 ),
-              _RatioChip(
-                label: _isCustomWeightSelected
-                    ? '⚙️ ${_ratioLabel!.replaceAll('/', '% - ')}%'
-                    : '⚙️ Tùy chỉnh',
-                isSelected: _isCustomWeightSelected,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  _openCustomWeightDialog(context);
-                },
-              ),
-            ],
-          ),
-          if (defaultProcessWeight == null) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Chọn nhanh tỷ lệ QT/CK mặc định cho môn mới hoặc giữ tùy chọn trên từng môn.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              ],
             ),
-          ],
+          ),
         ],
         if (showBulkApplyButton) ...[
           const SizedBox(height: 8),

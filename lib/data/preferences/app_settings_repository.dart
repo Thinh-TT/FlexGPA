@@ -16,12 +16,14 @@ class GradingSettings {
     this.roundComponentToHalf = false,
     this.defaultProcessWeight,
     this.hasCompletedQuickSetup = false,
+    this.hasCustomizedProfile = false,
   });
 
   final String? activeScaleId;
   final bool roundComponentToHalf;
   final double? defaultProcessWeight;
   final bool hasCompletedQuickSetup;
+  final bool hasCustomizedProfile;
 
   double? get defaultFinalWeight => defaultProcessWeight == null
       ? null
@@ -35,6 +37,7 @@ class GradingSettings {
     bool? roundComponentToHalf,
     double? Function()? defaultProcessWeight,
     bool? hasCompletedQuickSetup,
+    bool? hasCustomizedProfile,
   }) {
     return GradingSettings(
       activeScaleId: activeScaleId != null
@@ -46,6 +49,7 @@ class GradingSettings {
           : this.defaultProcessWeight,
       hasCompletedQuickSetup:
           hasCompletedQuickSetup ?? this.hasCompletedQuickSetup,
+      hasCustomizedProfile: hasCustomizedProfile ?? this.hasCustomizedProfile,
     );
   }
 
@@ -56,7 +60,8 @@ class GradingSettings {
         other.activeScaleId == activeScaleId &&
         other.roundComponentToHalf == roundComponentToHalf &&
         other.defaultProcessWeight == defaultProcessWeight &&
-        other.hasCompletedQuickSetup == hasCompletedQuickSetup;
+        other.hasCompletedQuickSetup == hasCompletedQuickSetup &&
+        other.hasCustomizedProfile == hasCustomizedProfile;
   }
 
   @override
@@ -65,6 +70,7 @@ class GradingSettings {
     roundComponentToHalf,
     defaultProcessWeight,
     hasCompletedQuickSetup,
+    hasCustomizedProfile,
   );
 }
 
@@ -124,12 +130,33 @@ class AppSettingsRepository {
   Future<void> setHasCompletedQuickSetup(bool value) =>
       _prefs.setBool(AppConstants.prefHasCompletedQuickSetup, value);
 
+  bool get hasCustomizedProfile {
+    if (_prefs.containsKey(AppConstants.prefHasCustomizedProfile)) {
+      return _prefs.getBool(AppConstants.prefHasCustomizedProfile) ?? false;
+    }
+    // Upgrade-safe fallback: if a tester already edited core metrics in v1.0/v1.1,
+    // infer customized state so we never show the sample badge on real numbers.
+    final String? rawJson = _prefs.getString(AppConstants.prefQuickProfileJson);
+    if (rawJson == null || rawJson.trim().isEmpty) return false;
+    final QuickProfile loaded = QuickProfile.fromJsonString(rawJson);
+    const QuickProfile sample = QuickProfile.initial();
+    return loaded.totalProgramCredits != sample.totalProgramCredits ||
+        loaded.accumulatedCredits != sample.accumulatedCredits ||
+        (loaded.currentGpa - sample.currentGpa).abs() > 0.001 ||
+        loaded.nextTermCredits != sample.nextTermCredits ||
+        (loaded.targetGpa - sample.targetGpa).abs() > 0.001;
+  }
+
+  Future<void> setHasCustomizedProfile(bool value) =>
+      _prefs.setBool(AppConstants.prefHasCustomizedProfile, value);
+
   GradingSettings loadGradingSettings() {
     return GradingSettings(
       activeScaleId: activeScaleId,
       roundComponentToHalf: roundComponentToHalf,
       defaultProcessWeight: defaultProcessWeight,
       hasCompletedQuickSetup: hasCompletedQuickSetup,
+      hasCustomizedProfile: hasCustomizedProfile,
     );
   }
 
@@ -204,6 +231,13 @@ class GradingSettingsNotifier extends Notifier<GradingSettings> {
     await repo.setHasCompletedQuickSetup(value);
     state = state.copyWith(hasCompletedQuickSetup: value);
   }
+
+  Future<void> markProfileCustomized(bool value) async {
+    if (state.hasCustomizedProfile == value) return;
+    final AppSettingsRepository repo = ref.read(appSettingsRepositoryProvider);
+    await repo.setHasCustomizedProfile(value);
+    state = state.copyWith(hasCustomizedProfile: value);
+  }
 }
 
 final gradingSettingsProvider =
@@ -223,9 +257,17 @@ class QuickProfileNotifier extends Notifier<QuickProfile> {
     return ref.watch(appSettingsRepositoryProvider).loadQuickProfile();
   }
 
-  Future<void> updateProfile(QuickProfile profile) async {
+  Future<void> updateProfile(
+    QuickProfile profile, {
+    bool markCustomized = false,
+  }) async {
     state = profile;
     await ref.read(appSettingsRepositoryProvider).saveQuickProfile(profile);
+    if (markCustomized) {
+      await ref
+          .read(gradingSettingsProvider.notifier)
+          .markProfileCustomized(true);
+    }
   }
 
   Future<void> updateCoreMetrics({
@@ -243,6 +285,7 @@ class QuickProfileNotifier extends Notifier<QuickProfile> {
         nextTermCredits: nextTermCredits?.clamp(1, 40),
         targetGpa: targetGpa?.clamp(0.0, 4.0),
       ),
+      markCustomized: true,
     );
   }
 

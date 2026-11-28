@@ -1,6 +1,7 @@
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/primary_gradient_button.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/domain/engines/grading_scale_engine.dart';
 import 'package:flexgpa/domain/models/grade_tier.dart';
 import 'package:flexgpa/domain/models/grading_scale.dart';
@@ -338,11 +339,15 @@ class _AddEditRetakeSheetState extends State<AddEditRetakeSheet> {
                     _isEditing
                         ? 'Sửa môn học cải thiện'
                         : 'Thêm môn điểm thấp cần gỡ',
-                    style: theme.textTheme.headlineSmall?.copyWith(
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 6),
+                const ScreenHelpButton(topic: HelpTopic.addEditRetake),
                 IconButton(
                   tooltip: 'Đóng',
                   onPressed: () => Navigator.of(context).pop(),

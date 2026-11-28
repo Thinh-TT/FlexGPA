@@ -1,6 +1,7 @@
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/primary_gradient_button.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/data/preferences/app_settings_repository.dart';
 import 'package:flexgpa/data/repositories/grading_scale_repository.dart';
 import 'package:flexgpa/domain/engines/grading_scale_engine.dart';
@@ -20,6 +21,7 @@ Future<GradingScale?> showCustomScaleEditorSheet(
   return showModalBottomSheet<GradingScale>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     useSafeArea: true,
     builder: (BuildContext ctx) {
       return CustomScaleEditorSheet(initialScale: initialScale);
@@ -181,7 +183,7 @@ class _CustomScaleEditorSheetState
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppConstants.spaceMd,
-        AppConstants.spaceMd,
+        AppConstants.spaceSm,
         AppConstants.spaceMd,
         AppConstants.spaceMd + MediaQuery.viewInsetsOf(context).bottom,
       ),
@@ -190,6 +192,17 @@ class _CustomScaleEditorSheetState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: scheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusFull),
+                ),
+              ),
+            ),
             // Top Header
             Row(
               children: [
@@ -199,18 +212,24 @@ class _CustomScaleEditorSheetState
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 6),
+                const ScreenHelpButton(topic: HelpTopic.customScaleEditor),
                 IconButton(
+                  tooltip: 'Đóng',
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
 
             Expanded(
               child: SingleChildScrollView(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

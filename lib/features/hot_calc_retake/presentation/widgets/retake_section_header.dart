@@ -12,6 +12,7 @@ class RetakeSectionHeader extends StatelessWidget {
     required this.activeScale,
     required this.accumulatedCredits,
     required this.conditionalOrFailCount,
+    required this.hasRetakeCourses,
     required this.onTapAddRetake,
     required this.onGoToProfileTab,
   });
@@ -19,6 +20,7 @@ class RetakeSectionHeader extends StatelessWidget {
   final GradingScale? activeScale;
   final int accumulatedCredits;
   final int conditionalOrFailCount;
+  final bool hasRetakeCourses;
   final VoidCallback onTapAddRetake;
   final VoidCallback onGoToProfileTab;
 
@@ -79,23 +81,23 @@ class RetakeSectionHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Hãy nhập Số tín chỉ đã tích lũy ở trang Tính GPA để tính chính xác độ bật +ΔGPA.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurface,
-                          fontWeight: FontWeight.w600,
+                        Text(
+                          'Cần nhập Số TC đã tích lũy ở Tổng quan để tính +ΔGPA.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 30),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        const SizedBox(height: 4),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 30),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: onGoToProfileTab,
+                          child: const Text('Cập nhật ở Tổng quan →'),
                         ),
-                        onPressed: onGoToProfileTab,
-                        child: const Text('Cập nhật ở Tính GPA →'),
-                      ),
                     ],
                   ),
                 ),
@@ -154,18 +156,20 @@ class RetakeSectionHeader extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 10),
-        OutlinedButton.icon(
-          onPressed: onTapAddRetake,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(46),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+        if (hasRetakeCourses) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: onTapAddRetake,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+              ),
             ),
+            icon: const Icon(Icons.add_circle_outline_rounded, size: 19),
+            label: const Text('Thêm môn điểm thấp (D / D+ / C)'),
           ),
-          icon: const Icon(Icons.add_circle_outline_rounded, size: 19),
-          label: const Text('Thêm môn điểm thấp (D / D+ / C)'),
-        ),
+        ],
       ],
     );
   }

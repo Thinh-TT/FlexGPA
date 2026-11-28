@@ -117,7 +117,7 @@ class PinWidgetBannerCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Xem ngày thi & điểm CK cần đạt ngay ngoài màn hình chính.',
+                  'Đếm ngược & điểm CK ngay ngoài màn hình chính.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

@@ -390,10 +390,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('FlexGPA Studio'), findsNWidgets(2));
+        expect(find.text('Flex Studio'), findsOneWidget);
         expect(find.text('9:16 Story'), findsOneWidget);
         expect(find.text('1:1 Post'), findsOneWidget);
-        expect(find.text('Tải ảnh HD ⬇️'), findsOneWidget);
+        expect(find.text('Tải ảnh HD'), findsOneWidget);
         expect(find.text('Chia sẻ'), findsOneWidget);
 
         // Verify zero overflow

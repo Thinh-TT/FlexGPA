@@ -10,6 +10,7 @@ import 'package:flexgpa/domain/models/exam_schedule.dart';
 import 'package:flexgpa/features/exam_schedule/data/notification_service.dart';
 import 'package:flexgpa/features/home_widget/data/home_widget_sync_service.dart';
 import 'package:flexgpa/features/home_widget/domain/home_widget_snapshot.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,10 +70,14 @@ void main() {
                 _NoOpNotificationService(),
               ),
               homeWidgetSyncServiceProvider.overrideWithValue(fakeSync),
+              splashDurationProvider.overrideWithValue(
+                const Duration(milliseconds: 500),
+              ),
             ],
             child: const FlexGpaApp(),
           ),
         );
+        await tester.pump(const Duration(milliseconds: 600));
         await tester.pumpAndSettle();
 
         // Initial empty sync happened
@@ -103,7 +108,7 @@ void main() {
         fakeSync.clickController.add(Uri.parse(HomeWidgetKeys.launchExamsUri));
         await tester.pumpAndSettle();
 
-        expect(find.text('Lịch Thi & Thang Điểm'), findsOneWidget);
+        expect(find.text('CÒN LẠI TRƯỚC GIỜ G'), findsOneWidget);
         expect(find.text('Trí tuệ Nhân tạo'), findsWidgets);
       } finally {
         await fakeSync.clickController.close();

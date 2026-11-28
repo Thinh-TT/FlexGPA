@@ -14,6 +14,7 @@ import 'package:flexgpa/features/exam_schedule/data/calendar_export_service.dart
 import 'package:flexgpa/features/exam_schedule/data/notification_service.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/widgets/add_edit_exam_sheet.dart';
 import 'package:flexgpa/features/grading_scale/presentation/custom_scale_editor_sheet.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +81,7 @@ Future<void> _runExamAndScaleRegressionHarness(
           sharedPreferencesProvider.overrideWithValue(prefs),
           appDatabaseProvider.overrideWithValue(db),
           notificationServiceProvider.overrideWithValue(notif),
+          splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: Builder(
           builder: (BuildContext context) {
@@ -129,22 +131,12 @@ void main() {
         await _runExamAndScaleRegressionHarness(
           tester,
           body: (prefs, db, notif) async {
-            // 1. Toggle Light <-> Dark <-> System theme
-            await _tapVisible(tester, find.text('Tối'));
-            expect(prefs.getString(AppConstants.prefThemeMode), 'dark');
-
-            await _tapVisible(tester, find.text('Hệ thống'));
-            expect(prefs.getString(AppConstants.prefThemeMode), 'system');
-
-            await _tapVisible(tester, find.text('Sáng'));
-            expect(prefs.getString(AppConstants.prefThemeMode), 'light');
-
-            // 2. Add a new exam schedule -> verify Countdown Hero updates
+            // 1. Add a new exam schedule -> verify Countdown Hero updates
             expect(
               find.text('Chưa có lịch thi hay hạn chót nào'),
               findsOneWidget,
             );
-            await _tapVisible(tester, find.text('+ Thêm lịch'));
+            await _tapVisible(tester, find.text('Thêm'));
             expect(find.byType(AddEditExamSheet), findsOneWidget);
 
             await tester.enterText(
@@ -177,11 +169,21 @@ void main() {
               findsOneWidget,
             );
 
-            // 3. Scroll down to Grading Scale section and cycle through all 5 Presets
-            await tester.scrollUntilVisible(
+            // 2. Switch to "Cài đặt" sub-tab -> toggle theme & cycle through all 5 Presets
+            await _tapVisible(tester, find.text('Cài đặt'));
+
+            await _tapVisible(tester, find.text('Tối'));
+            expect(prefs.getString(AppConstants.prefThemeMode), 'dark');
+
+            await _tapVisible(tester, find.text('Hệ thống'));
+            expect(prefs.getString(AppConstants.prefThemeMode), 'system');
+
+            await _tapVisible(tester, find.text('Sáng'));
+            expect(prefs.getString(AppConstants.prefThemeMode), 'light');
+
+            expect(
               find.text('Thang Điểm Quy Đổi Theo Trường'),
-              250,
-              scrollable: _examScrollable(),
+              findsOneWidget,
             );
             expect(prefs.getString(AppConstants.prefActiveScaleId), isNull);
 
@@ -278,7 +280,7 @@ void main() {
                 expect(tester.takeException(), isNull);
 
                 // Open AddEditExamSheet and dismiss via Back gesture
-                await _tapVisible(tester, find.text('+ Thêm lịch'));
+                await _tapVisible(tester, find.text('Thêm'));
                 expect(find.byType(AddEditExamSheet), findsOneWidget);
                 expect(tester.takeException(), isNull);
 
@@ -288,13 +290,14 @@ void main() {
                 await tester.pumpAndSettle();
                 expect(find.byType(AddEditExamSheet), findsNothing);
 
-                // Switch to Dark Mode and scroll down to GradingScaleSection
+                // Switch to Settings sub-tab, toggle Dark Mode, and verify GradingScaleSection
+                await _tapVisible(tester, find.text('Cài đặt'));
                 await _tapVisible(tester, find.text('Tối'));
                 expect(tester.takeException(), isNull);
 
                 await tester.scrollUntilVisible(
                   find.text('Làm tròn điểm thành phần đến 0.5'),
-                  250,
+                  -250,
                   scrollable: _examScrollable(),
                 );
                 await tester.pumpAndSettle();
@@ -362,14 +365,15 @@ void main() {
                 calendarExportServiceProvider.overrideWithValue(
                   fakeCalendarService,
                 ),
+                splashDurationProvider.overrideWithValue(Duration.zero),
               ],
               child: const FlexGpaApp(),
             ),
           );
           await tester.pumpAndSettle();
 
-          // 1. Go to Tab 2 (Cải thiện), tap "Đặt lịch thi" on the seeded course
-          await tester.tap(find.text('Cải thiện'));
+          // 1. Go to Tab 2 (Học phần), tap "Đặt lịch thi" on the seeded course
+          await tester.tap(find.text('Học phần'));
           await tester.pumpAndSettle();
           expect(find.text('Đặt lịch thi'), findsOneWidget);
 

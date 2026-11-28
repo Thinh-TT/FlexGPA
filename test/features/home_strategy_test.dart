@@ -9,6 +9,9 @@ import 'package:flexgpa/domain/engines/preset_grading_scales.dart';
 import 'package:flexgpa/domain/models/gpa_calculation_results.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_payload.dart';
 import 'package:flexgpa/features/onboarding/presentation/quick_university_setup_sheet.dart';
+import 'package:flexgpa/features/onboarding/presentation/school_setup_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/welcome_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +43,7 @@ Widget _buildApp(SharedPreferences prefs, AppDatabase db, {double scale = 1.0}) 
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       appDatabaseProvider.overrideWithValue(db),
+      splashDurationProvider.overrideWithValue(Duration.zero),
     ],
     child: Builder(
       builder: (BuildContext context) {
@@ -64,22 +68,23 @@ Finder _homeVerticalScrollable() {
 void main() {
   group('T03 Onboarding & Home Quick Strategy Screen', () {
     testWidgets(
-      'First launch opens onboarding with no pre-selected school; button stays disabled until chosen',
+      'First launch opens Welcome -> SchoolSetup with no pre-selected school; button stays disabled until chosen',
       (WidgetTester tester) async {
         await _runHarness(
           tester,
           body: (SharedPreferences prefs) async {
-            expect(find.byType(QuickUniversitySetupSheet), findsOneWidget);
-            expect(
-              find.text('Chọn quy chế trường của bạn để bắt đầu trong 10 giây'),
-              findsOneWidget,
-            );
+            expect(find.byType(WelcomeScreen), findsOneWidget);
+            await tester.tap(find.text('Bắt đầu'));
+            await tester.pumpAndSettle();
+
+            expect(find.byType(SchoolSetupScreen), findsOneWidget);
+            expect(find.text('Chọn trường của bạn'), findsOneWidget);
             expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
 
-            // Tapping disabled primary button should keep the onboarding sheet open.
-            await tester.tap(find.text('Bắt đầu ngay (Không cần đăng nhập)'));
+            // Tapping disabled primary button should keep SchoolSetupScreen open.
+            await tester.tap(find.text('Tiếp tục'));
             await tester.pumpAndSettle();
-            expect(find.byType(QuickUniversitySetupSheet), findsOneWidget);
+            expect(find.byType(SchoolSetupScreen), findsOneWidget);
 
             // Tap preset #2 (standard_plus) and confirm.
             final Finder iuhFinder = find.textContaining('IUH / HUIT / VLU');
@@ -88,20 +93,15 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
 
-            await tester.tap(find.text('Bắt đầu ngay (Không cần đăng nhập)'));
+            await tester.tap(find.text('Tiếp tục'));
             await tester.pumpAndSettle();
 
-            expect(find.byType(QuickUniversitySetupSheet), findsNothing);
+            expect(find.byType(SchoolSetupScreen), findsNothing);
             expect(
               prefs.getString(AppConstants.prefActiveScaleId),
               PresetGradingScales.standardPlusId,
             );
-            expect(
-              find.textContaining(
-                'IUH / HUIT / VLU / HUST / NEU / PTIT (Thang 4.0 • 40/60)',
-              ),
-              findsOneWidget,
-            );
+            expect(find.text('IUH / HUIT / VLU • QT/CK 40/60'), findsOneWidget);
             expect(find.text('3.72'), findsOneWidget);
           },
         );
@@ -114,23 +114,22 @@ void main() {
         await _runHarness(
           tester,
           body: (SharedPreferences prefs) async {
+            await tester.tap(find.text('Bắt đầu'));
+            await tester.pumpAndSettle();
+
             await tester.tap(find.text('Để sau'));
             await tester.pumpAndSettle();
 
-            expect(find.byType(QuickUniversitySetupSheet), findsNothing);
+            expect(find.byType(SchoolSetupScreen), findsNothing);
             expect(prefs.getString(AppConstants.prefActiveScaleId), isNull);
-            expect(
-              find.text('Chọn trường / Thang điểm của bạn'),
-              findsOneWidget,
-            );
-            expect(find.text('Chưa chọn'), findsOneWidget);
+            expect(find.text('Chọn trường / Thang điểm'), findsOneWidget);
 
             await tester.scrollUntilVisible(
-              find.text('Chọn thang điểm ngay'),
+              find.text('Chọn'),
               250,
               scrollable: _homeVerticalScrollable(),
             );
-            await tester.tap(find.text('Chọn thang điểm ngay'));
+            await tester.tap(find.text('Chọn'));
             await tester.pumpAndSettle();
 
             expect(find.byType(QuickUniversitySetupSheet), findsOneWidget);
@@ -261,10 +260,7 @@ void main() {
             await tester.pumpAndSettle();
 
             // Verify navigation to Tab 3 and populated studioPayloadProvider
-            expect(
-              find.text('Xưởng Chế Thẻ Điểm & Meme Viral'),
-              findsOneWidget,
-            );
+            expect(find.text('Flex Studio'), findsOneWidget);
             final ProviderContainer container = ProviderScope.containerOf(
               tester.element(find.byType(FlexGpaApp)),
             );
@@ -301,6 +297,11 @@ void main() {
           tester,
           scale: 1.3,
           body: (SharedPreferences prefs) async {
+            expect(tester.takeException(), isNull);
+
+            await tester.ensureVisible(find.text('Bắt đầu'));
+            await tester.tap(find.text('Bắt đầu'));
+            await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
 
             await tester.ensureVisible(find.text('Để sau'));

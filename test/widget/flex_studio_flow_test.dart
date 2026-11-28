@@ -11,6 +11,7 @@ import 'package:flexgpa/features/flex_studio/presentation/flex_studio_controller
 import 'package:flexgpa/features/flex_studio/presentation/widgets/templates/gacha_quest_template.dart';
 import 'package:flexgpa/features/flex_studio/presentation/widgets/templates/gpa_wrapped_template.dart';
 import 'package:flexgpa/features/flex_studio/presentation/widgets/templates/receiptify_template.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,6 +60,7 @@ Future<void> _runStudioRegressionHarness(
           sharedPreferencesProvider.overrideWithValue(prefs),
           appDatabaseProvider.overrideWithValue(db),
           notificationServiceProvider.overrideWithValue(notif),
+          splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: Builder(
           builder: (BuildContext context) {
@@ -74,8 +76,8 @@ Future<void> _runStudioRegressionHarness(
     );
     await tester.pumpAndSettle();
 
-    // Navigate to Tab 3 (Flex Studio)
-    await tester.tap(find.text('Flex Studio'));
+    // Navigate to Tab 3 (Studio)
+    await tester.tap(find.text('Studio'));
     await tester.pumpAndSettle();
 
     final ProviderContainer container = ProviderScope.containerOf(
@@ -104,10 +106,7 @@ void main() {
         await _runStudioRegressionHarness(
           tester,
           body: (prefs, db, container) async {
-            expect(
-              find.text('Xưởng Chế Thẻ Điểm & Meme Viral'),
-              findsOneWidget,
-            );
+            expect(find.text('Flex Studio'), findsOneWidget);
 
             // 1. Switch across all 3 templates: Receiptify -> GPA Wrapped -> Gacha/Quest
             await _tapVisible(tester, find.text('Hóa đơn Receipt'));
@@ -140,22 +139,22 @@ void main() {
               container.read(flexStudioControllerProvider).hideCumulative,
               isFalse,
             );
-            expect(find.text('Hiện'), findsOneWidget);
+            expect(find.text('GPA: Hiện'), findsOneWidget);
 
-            await _tapVisible(tester, find.text('GPA Tích lũy: '));
+            await _tapVisible(tester, find.text('GPA: Hiện'));
             expect(
               container.read(flexStudioControllerProvider).hideCumulative,
               isTrue,
             );
-            expect(find.text('Đã Ẩn'), findsOneWidget);
+            expect(find.text('GPA: Đã ẩn'), findsOneWidget);
             expect(find.text('****'), findsOneWidget);
 
-            await _tapVisible(tester, find.text('GPA Tích lũy: '));
+            await _tapVisible(tester, find.text('GPA: Đã ẩn'));
             expect(
               container.read(flexStudioControllerProvider).hideCumulative,
               isFalse,
             );
-            expect(find.text('Hiện'), findsOneWidget);
+            expect(find.text('GPA: Hiện'), findsOneWidget);
 
             // 3. Switch aspect ratio 9:16 Story <-> 1:1 Post
             expect(
@@ -249,11 +248,8 @@ void main() {
               },
               body: (prefs, db, container) async {
                 expect(tester.takeException(), isNull);
-                // Verify unselected school reminder banner shows without HUTECH fallback
-                expect(
-                  find.text('Chọn trường để hiện lên thẻ'),
-                  findsOneWidget,
-                );
+                // Verify unselected school reminder pill shows without HUTECH fallback
+                expect(find.text('Chọn trường'), findsOneWidget);
 
                 // Toggle Dark Mode and switch tabs in dock
                 await tester.tap(find.byType(ThemeTogglePill));

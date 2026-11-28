@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/data/preferences/app_settings_repository.dart';
 import 'package:flexgpa/data/repositories/term_course_repository.dart';
 import 'package:flexgpa/domain/engines/hot_calc_engine.dart';
@@ -29,6 +30,7 @@ Future<void> showAddEditExamSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     useSafeArea: true,
     builder: (BuildContext sheetCtx) {
       return AddEditExamSheet(
@@ -357,24 +359,39 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
         : const <FinalExamHint>[];
 
     final bool isPast = _selectedDateTime.isBefore(DateTime.now());
+    final double viewportHeight = MediaQuery.sizeOf(context).height;
+    final double maxSheetHeight =
+        viewportHeight > 0 ? viewportHeight * 0.90 : 600.0;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppConstants.spaceMd,
-        AppConstants.spaceMd,
+        AppConstants.spaceSm,
         AppConstants.spaceMd,
         AppConstants.spaceMd + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxSheetHeight),
         child: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: scheme.outlineVariant,
+                    borderRadius:
+                        BorderRadius.circular(AppConstants.radiusFull),
+                  ),
+                ),
+              ),
+              // Header (pinned)
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
@@ -384,24 +401,36 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 6),
+                  const ScreenHelpButton(topic: HelpTopic.addEditExam),
                   IconButton(
+                    tooltip: 'Đóng',
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
                 ],
               ),
-              const SizedBox(height: AppConstants.spaceSm),
+              const SizedBox(height: 6),
 
-              // Quick Course Link Picker (when Tab 2 has courses)
-              if (termCourses.isNotEmpty) ...[
-                Text(
-                  '🔗 Liên kết nhanh môn kỳ này (Tab 2)',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(top: 6, bottom: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Quick Course Link Picker (when Tab 2 has courses)
+                      if (termCourses.isNotEmpty) ...[
+                        Text(
+                          '🔗 Liên kết nhanh môn kỳ này',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                 const SizedBox(height: 6),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -496,7 +525,7 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                     linkedCourse.processScore == null) ...[
                   const SizedBox(height: 6),
                   Text(
-                    '💡 Đã liên kết môn "${linkedCourse.name}". Khi bạn nhập điểm quá trình ở Tab 2, điểm CK cần đạt sẽ tự hiện ở đây.',
+                    '💡 Đã liên kết môn "${linkedCourse.name}". Khi nhập điểm quá trình ở tab Học phần, điểm CK cần đạt sẽ tự hiện ở đây.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -601,7 +630,7 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
               ),
               const SizedBox(height: AppConstants.spaceSm),
 
-              // Type & Weight Quick Chips
+              // Type & Weight Quick Chips (single horizontal row)
               Text(
                 'Hình thức & Trọng số',
                 style: theme.textTheme.labelMedium?.copyWith(
@@ -609,25 +638,28 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                 ),
               ),
               const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final String weight in _quickWeightPresets)
-                    ChoiceChip(
-                      label: Text(weight),
-                      selected:
-                          _selectedWeight == weight &&
-                          _customWeightCtrl.text.isEmpty,
-                      onSelected: (bool selected) {
-                        setState(() {
-                          _selectedWeight = weight;
-                          _customWeightCtrl.clear();
-                        });
-                      },
-                      visualDensity: VisualDensity.compact,
-                    ),
-                ],
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final String weight in _quickWeightPresets) ...[
+                      ChoiceChip(
+                        label: Text(weight),
+                        selected:
+                            _selectedWeight == weight &&
+                            _customWeightCtrl.text.isEmpty,
+                        onSelected: (bool selected) {
+                          setState(() {
+                            _selectedWeight = weight;
+                            _customWeightCtrl.clear();
+                          });
+                        },
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                  ],
+                ),
               ),
               const SizedBox(height: 6),
               TextField(
@@ -801,9 +833,13 @@ class _AddEditExamSheetState extends ConsumerState<AddEditExamSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppConstants.spaceMd),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
 
-              // Save Button
+              // Pinned Save Button
               FilledButton(
                 onPressed: _isSaving ? null : _save,
                 child: _isSaving

@@ -727,13 +727,13 @@ class _FinalExamHintSection extends StatelessWidget {
 
     if (activeScale == null) {
       return Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: scheme.primaryContainer.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
-          '💡 Đã có điểm QT! Chọn thang điểm trường để xem điểm thi cuối kỳ tối thiểu đạt A / B+ / B.',
+          '💡 Chọn thang điểm trường để xem điểm thi CK tối thiểu.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.primary,
             fontWeight: FontWeight.w600,

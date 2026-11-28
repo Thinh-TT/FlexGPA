@@ -7,7 +7,6 @@ import 'package:flexgpa/features/home_strategy/domain/studio_handoff_mapper.dart
 import 'package:flexgpa/features/home_strategy/presentation/home_strategy_controller.dart';
 import 'package:flexgpa/features/home_strategy/presentation/widgets/gpa_gauge_hero_card.dart';
 import 'package:flexgpa/features/home_strategy/presentation/widgets/home_header_section.dart';
-import 'package:flexgpa/features/home_strategy/presentation/widgets/mode_switcher_pills.dart';
 import 'package:flexgpa/features/home_strategy/presentation/widgets/quick_metric_edit_sheet.dart';
 import 'package:flexgpa/features/home_strategy/presentation/widgets/studio_cta_banner.dart';
 import 'package:flexgpa/features/home_strategy/presentation/widgets/target_simulator_card.dart';
@@ -17,34 +16,18 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tab 1: Fast-Track 4 core metrics & next-semester GPA strategy planner.
-class HomeStrategyScreen extends ConsumerStatefulWidget {
+class HomeStrategyScreen extends ConsumerWidget {
   const HomeStrategyScreen({super.key});
 
-  @override
-  ConsumerState<HomeStrategyScreen> createState() => _HomeStrategyScreenState();
-}
-
-class _HomeStrategyScreenState extends ConsumerState<HomeStrategyScreen> {
-  bool _didTriggerOnboarding = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _didTriggerOnboarding) return;
-      final GradingSettings settings = ref.read(gradingSettingsProvider);
-      if (!settings.hasCompletedQuickSetup && settings.activeScaleId == null) {
-        _didTriggerOnboarding = true;
-        unawaited(showQuickUniversitySetupSheet(context, isOnboarding: true));
-      }
-    });
-  }
-
-  void _openScalePicker() {
+  void _openScalePicker(BuildContext context) {
     unawaited(showQuickUniversitySetupSheet(context, isOnboarding: false));
   }
 
-  void _handoffToStudio(HomeStrategyViewState viewState) {
+  void _handoffToStudio(
+    BuildContext context,
+    WidgetRef ref,
+    HomeStrategyViewState viewState,
+  ) {
     final TargetStrategyPayload payload =
         HomeStudioHandoffMapper.toTargetStrategyPayload(
           profile: viewState.profile,
@@ -56,7 +39,7 @@ class _HomeStrategyScreenState extends ConsumerState<HomeStrategyScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final HomeStrategyViewState viewState = ref.watch(homeStrategyStateProvider);
 
     return SafeArea(
@@ -75,7 +58,7 @@ class _HomeStrategyScreenState extends ConsumerState<HomeStrategyScreen> {
           children: [
             HomeHeaderSection(
               viewState: viewState,
-              onTapScalePicker: _openScalePicker,
+              onTapScalePicker: () => _openScalePicker(context),
             ),
             const SizedBox(height: AppConstants.spaceMd),
             GpaGaugeHeroCard(
@@ -94,14 +77,6 @@ class _HomeStrategyScreenState extends ConsumerState<HomeStrategyScreen> {
               },
             ),
             const SizedBox(height: AppConstants.spaceMd),
-            ModeSwitcherPills(
-              weightRatioLabel: viewState.weightRatioLabel,
-              onTapHotCalc: () =>
-                  context.go('${AppConstants.routeCalcRetake}?section=hot'),
-              onTapRetake: () =>
-                  context.go('${AppConstants.routeCalcRetake}?section=retake'),
-            ),
-            const SizedBox(height: AppConstants.spaceMd),
             TargetSimulatorCard(
               viewState: viewState,
               onTargetGpaChanged: (double newTarget) {
@@ -111,13 +86,13 @@ class _HomeStrategyScreenState extends ConsumerState<HomeStrategyScreen> {
                       .setTargetGpa(newTarget),
                 );
               },
-              onOpenScalePicker: _openScalePicker,
+              onOpenScalePicker: () => _openScalePicker(context),
               onGoToRetakeTab: () =>
                   context.go('${AppConstants.routeCalcRetake}?section=retake'),
             ),
             const SizedBox(height: AppConstants.spaceMd),
             StudioCtaBanner(
-              onTapFlexNow: () => _handoffToStudio(viewState),
+              onTapFlexNow: () => _handoffToStudio(context, ref, viewState),
             ),
           ],
         ),
