@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_widget_label">FlexGPA — Đếm ngược Lịch thi</string>
+    <string name="exam_widget_description">Đếm ngược môn thi gần nhất kèm phòng thi và điểm cuối kỳ mục tiêu</string>
+</resources>

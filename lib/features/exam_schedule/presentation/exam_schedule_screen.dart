@@ -6,6 +6,7 @@ import 'package:flexgpa/features/exam_schedule/presentation/widgets/exam_countdo
 import 'package:flexgpa/features/exam_schedule/presentation/widgets/exam_timeline_list.dart';
 import 'package:flexgpa/features/exam_schedule/presentation/widgets/theme_and_weight_card.dart';
 import 'package:flexgpa/features/grading_scale/presentation/grading_scale_section.dart';
+import 'package:flexgpa/features/home_widget/presentation/pin_widget_banner_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,11 +129,15 @@ class _ExamScheduleScreenState extends ConsumerState<ExamScheduleScreen> {
             const ThemeAndWeightCard(),
             const SizedBox(height: AppConstants.spaceMd),
 
-            // 3. Countdown Hero Card (T06.2)
+            // 3. Countdown Hero Card (T06.2 & T08)
             ExamCountdownHeroCard(
               exams: exams,
               onAddExam: () => showAddEditExamSheet(context),
             ),
+            const SizedBox(height: AppConstants.spaceSm),
+
+            // 3b. Home Screen Widget Pin Banner (T09)
+            const PinWidgetBannerCard(),
             const SizedBox(height: AppConstants.spaceMd),
 
             // 4. Upcoming Deadlines Timeline (T06.2)
