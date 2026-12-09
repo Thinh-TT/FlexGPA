@@ -39,7 +39,7 @@ Luôn đọc tài liệu liên quan trước khi code:
 
 ## 3. Kiến Trúc & Tech Stack Đã Chốt
 
-- **SDK:** Flutter `3.50.0` (stable) / Dart `3.14.0` • Android `minSdk = 24`, `targetSdk = 35`, `compileSdk = 35`.
+- **SDK:** Flutter `3.50.0` (stable) / Dart `3.14.0` • Android `minSdk = 24`, `targetSdk = 36`, `compileSdk = 37`.
 - **State Management:** `flutter_riverpod`
 - **Local Storage:** `drift` + `drift_flutter` + `sqlite3_flutter_libs` (SQLite) và `shared_preferences`
 - **Routing:** `go_router` (`StatefulShellRoute.indexedStack` cho 4 tab Bottom Navigation)

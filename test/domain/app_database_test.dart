@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flexgpa/core/theme/theme_provider.dart';
 import 'package:flexgpa/data/database/app_database.dart';
@@ -8,6 +9,7 @@ import 'package:flexgpa/data/repositories/retake_course_repository.dart';
 import 'package:flexgpa/data/repositories/term_course_repository.dart';
 import 'package:flexgpa/domain/engines/preset_grading_scales.dart';
 import 'package:flexgpa/domain/models/exam_schedule.dart';
+import 'package:flexgpa/domain/models/exam_target_insight.dart';
 import 'package:flexgpa/domain/models/grade_tier.dart';
 import 'package:flexgpa/domain/models/grading_scale.dart';
 import 'package:flexgpa/domain/models/quick_profile.dart';
@@ -208,6 +210,107 @@ void main() {
       await examRepo.deleteById('ex-1');
       await examRepo.deleteById('ex-2');
       expect(await examRepo.getAll(), isEmpty);
+    });
+
+    test('ExamScheduleRepository persists linkedCourseId, targetTierLetter, and studyChecklist with corrupted JSON fallback', () async {
+      final ExamSchedule linked = ExamSchedule(
+        id: 'ex-link-1',
+        subjectName: 'Hệ điều hành',
+        courseCode: 'OS201',
+        credits: 3,
+        examDateTime: DateTime(2026, 12, 12, 9, 0),
+        room: 'E1.05.01',
+        examType: 'Thi cuối kỳ',
+        weightLabel: '50% CK',
+        linkedCourseId: 'tc-os',
+        targetTierLetter: 'A',
+        studyChecklist: const <ExamChecklistItem>[
+          ExamChecklistItem(id: 'chk-1', title: 'Ôn tiến trình', isDone: true),
+          ExamChecklistItem(id: 'chk-2', title: 'Ôn bộ nhớ ảo', isDone: false),
+        ],
+        createdAt: DateTime(2026, 11, 20),
+      );
+
+      await examRepo.upsert(linked);
+      List<ExamSchedule> all = await examRepo.getAll();
+      expect(all.length, 1);
+      expect(all.first.linkedCourseId, 'tc-os');
+      expect(all.first.targetTierLetter, 'A');
+      expect(all.first.studyChecklist.length, 2);
+      expect(all.first.completedChecklistCount, 1);
+
+      await examRepo.updateTargetTier(id: 'ex-link-1', targetTierLetter: 'B+');
+      await examRepo.updateStudyChecklist(
+        id: 'ex-link-1',
+        items: const <ExamChecklistItem>[
+          ExamChecklistItem(id: 'chk-1', title: 'Ôn tiến trình', isDone: true),
+          ExamChecklistItem(id: 'chk-2', title: 'Ôn bộ nhớ ảo', isDone: true),
+        ],
+      );
+
+      all = await examRepo.getAll();
+      expect(all.first.targetTierLetter, 'B+');
+      expect(all.first.completedChecklistCount, 2);
+
+      // Corrupt JSON directly in SQLite -> should safely fall back to empty checklist
+      await db.customUpdate(
+        'UPDATE exam_schedules SET study_checklist_json = ? WHERE id = ?',
+        variables: <Variable<Object>>[
+          Variable.withString('{not-valid-json'),
+          Variable.withString('ex-link-1'),
+        ],
+      );
+      all = await examRepo.getAll();
+      expect(all.first.studyChecklist, isEmpty);
+    });
+
+    test('AppDatabase migrates seamlessly from schema v1 to v2 preserving existing exam rows', () async {
+      final NativeDatabase executor = NativeDatabase.memory(
+        setup: (rawDb) {
+          // Simulate an existing v1.0.0 user database before Drift opens it.
+          rawDb.execute('PRAGMA user_version = 1;');
+          rawDb.execute('''
+            CREATE TABLE exam_schedules (
+              id TEXT NOT NULL PRIMARY KEY,
+              subject_name TEXT NOT NULL,
+              course_code TEXT,
+              credits INTEGER,
+              exam_date_time INTEGER NOT NULL,
+              room TEXT NOT NULL,
+              exam_type TEXT NOT NULL,
+              weight_label TEXT NOT NULL,
+              reminder_enabled INTEGER NOT NULL DEFAULT 1,
+              is_completed INTEGER NOT NULL DEFAULT 0,
+              notification_ids_json TEXT NOT NULL DEFAULT '[]',
+              created_at INTEGER NOT NULL
+            );
+          ''');
+          rawDb.execute('''
+            INSERT INTO exam_schedules (
+              id, subject_name, course_code, credits, exam_date_time,
+              room, exam_type, weight_label, reminder_enabled,
+              is_completed, notification_ids_json, created_at
+            ) VALUES (
+              'legacy-1', 'Mạng máy tính', 'NET101', 3, 1796800000,
+              'B1.02.03', 'Thi cuối kỳ', '50% CK', 1, 0, '[10,11]', 1795000000
+            );
+          ''');
+        },
+      );
+
+      final AppDatabase migratedDb = AppDatabase(executor);
+      addTearDown(migratedDb.close);
+
+      final ExamScheduleRepository migratedRepo = ExamScheduleRepository(
+        migratedDb,
+      );
+      final List<ExamSchedule> rows = await migratedRepo.getAll();
+      expect(rows.length, 1);
+      expect(rows.first.id, 'legacy-1');
+      expect(rows.first.subjectName, 'Mạng máy tính');
+      expect(rows.first.linkedCourseId, isNull);
+      expect(rows.first.targetTierLetter, isNull);
+      expect(rows.first.studyChecklist, isEmpty);
     });
   });
 

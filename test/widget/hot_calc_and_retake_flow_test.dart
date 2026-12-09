@@ -11,6 +11,7 @@ import 'package:flexgpa/features/hot_calc_retake/presentation/widgets/add_edit_c
 import 'package:flexgpa/features/hot_calc_retake/presentation/widgets/add_edit_retake_sheet.dart';
 import 'package:flexgpa/features/hot_calc_retake/presentation/widgets/retake_priority_card.dart';
 import 'package:flexgpa/features/hot_calc_retake/presentation/widgets/term_course_card.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +56,7 @@ Future<void> _runHotCalcRegressionHarness(
           sharedPreferencesProvider.overrideWithValue(prefs),
           appDatabaseProvider.overrideWithValue(db),
           notificationServiceProvider.overrideWithValue(notif),
+          splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: Builder(
           builder: (BuildContext context) {
@@ -70,8 +72,8 @@ Future<void> _runHotCalcRegressionHarness(
     );
     await tester.pumpAndSettle();
 
-    // Navigate to Tab 2 (Cải thiện / Tính nóng)
-    await tester.tap(find.text('Cải thiện').last);
+    // Navigate to Tab 2 (Học phần)
+    await tester.tap(find.text('Học phần').last);
     await tester.pumpAndSettle();
 
     await body(prefs, db);
@@ -80,13 +82,6 @@ Future<void> _runHotCalcRegressionHarness(
     await tester.pumpAndSettle();
     await tester.runAsync(db.close);
   }
-}
-
-Finder _calcScrollable() {
-  return find.descendant(
-    of: find.byKey(const PageStorageKey<String>('hot_calc_retake_scroll')),
-    matching: find.byType(Scrollable),
-  ).first;
 }
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
@@ -155,16 +150,9 @@ void main() {
 
             expect(find.text('Quy đổi: A (4.0 - Giỏi)'), findsOneWidget);
 
-            // 3. Add 2 Retake Courses (D+ 3 TC vs D 4 TC) & verify #1 ranking and +ΔGPA
-            await tester.scrollUntilVisible(
-              find.text('Thêm môn điểm thấp (D / D+ / C)'),
-              250,
-              scrollable: _calcScrollable(),
-            );
-            await _tapVisible(
-              tester,
-              find.text('Thêm môn điểm thấp (D / D+ / C)'),
-            );
+            // 3. Switch to Retake sub-tab, add 2 Retake Courses (D+ 3 TC vs D 4 TC) & verify #1 ranking and +ΔGPA
+            await _tapVisible(tester, find.text('Cải thiện (D/D+)'));
+            await _tapVisible(tester, find.text('Thêm môn điểm thấp'));
             expect(find.byType(AddEditRetakeSheet), findsOneWidget);
 
             final Finder r1Fields = find.descendant(
@@ -283,16 +271,12 @@ void main() {
                 await tester.pumpAndSettle();
                 expect(find.byType(AddEditCourseSheet), findsNothing);
 
-                // Switch to Dark Mode and scroll entire screen
+                // Switch to Dark Mode and check Retake sub-tab too
                 await _tapVisible(tester, find.byType(ThemeTogglePill));
                 expect(tester.takeException(), isNull);
 
-                await tester.scrollUntilVisible(
-                  find.text('Thêm môn điểm thấp (D / D+ / C)'),
-                  250,
-                  scrollable: _calcScrollable(),
-                );
-                await tester.pumpAndSettle();
+                await _tapVisible(tester, find.text('Cải thiện (D/D+)'));
+                expect(find.text('Thêm môn điểm thấp'), findsOneWidget);
                 expect(tester.takeException(), isNull);
               },
             );

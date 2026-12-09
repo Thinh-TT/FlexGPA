@@ -3,17 +3,20 @@ import 'dart:async';
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/theme/theme_provider.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// One-tap Light/Dark switcher pill (`☀️ Sáng | 🌙`) placed in screen headers.
+/// One-tap Light/Dark switcher placed in screen headers.
+/// Defaults to [compact] circular icon button (`36x36`) to keep headers uncluttered,
+/// while still supporting the expanded pill mode when [compact] is `false`.
 class ThemeTogglePill extends ConsumerWidget {
-  const ThemeTogglePill({super.key});
+  const ThemeTogglePill({super.key, this.compact = true});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Watch themeModeProvider so pill rebuilds immediately when theme changes.
     ref.watch(themeModeProvider);
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
@@ -21,20 +24,57 @@ class ThemeTogglePill extends ConsumerWidget {
     final Brightness brightness = theme.brightness;
     final bool isDark = brightness == Brightness.dark;
 
+    final String semanticsLabel = isDark
+        ? 'Đang bật chế độ tối. Chạm để chuyển sang chế độ sáng'
+        : 'Đang bật chế độ sáng. Chạm để chuyển sang chế độ tối';
+
+    void handleTap() {
+      HapticFeedback.selectionClick();
+      unawaited(
+        ref.read(themeModeProvider.notifier).toggleLightDark(brightness),
+      );
+    }
+
+    if (compact) {
+      return Semantics(
+        button: true,
+        label: semanticsLabel,
+        child: Tooltip(
+          message: isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối',
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: handleTap,
+              borderRadius: BorderRadius.circular(AppConstants.radiusFull),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: flex.subtleSurface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: flex.cardBorder, width: 1),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                  size: 18,
+                  color: isDark ? const Color(0xFFFBBF24) : scheme.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Semantics(
       button: true,
-      label: isDark
-          ? 'Đang bật chế độ tối. Chạm để chuyển sang chế độ sáng'
-          : 'Đang bật chế độ sáng. Chạm để chuyển sang chế độ tối',
+      label: semanticsLabel,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            unawaited(
-              ref.read(themeModeProvider.notifier).toggleLightDark(brightness),
-            );
-          },
+          onTap: handleTap,
           borderRadius: BorderRadius.circular(AppConstants.radiusFull),
           child: Container(
             constraints: const BoxConstraints(minHeight: 36),

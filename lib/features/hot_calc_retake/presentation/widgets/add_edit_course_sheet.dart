@@ -1,6 +1,7 @@
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/primary_gradient_button.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/domain/models/term_course.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -215,11 +216,15 @@ class _AddEditCourseSheetState extends State<AddEditCourseSheet> {
                 Expanded(
                   child: Text(
                     _isEditing ? 'Sửa môn học kỳ này' : 'Thêm môn học kỳ này',
-                    style: theme.textTheme.headlineSmall?.copyWith(
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 6),
+                const ScreenHelpButton(topic: HelpTopic.addEditCourse),
                 IconButton(
                   tooltip: 'Đóng',
                   onPressed: () => Navigator.of(context).pop(),
@@ -361,33 +366,39 @@ class _AddEditCourseSheetState extends State<AddEditCourseSheet> {
                 ),
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final double w in <double>[0.50, 0.40, 0.30])
-                    ChoiceChip(
-                      label: Text(
-                        '${(w * 100).round()}/${100 - (w * 100).round()}',
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final double w in <double>[0.50, 0.40, 0.30]) ...[
+                      ChoiceChip(
+                        label: Text(
+                          '${(w * 100).round()}/${100 - (w * 100).round()}',
+                        ),
+                        selected:
+                            !_showCustomWeightInput &&
+                            (_processWeight - w).abs() < 0.005,
+                        visualDensity: VisualDensity.compact,
+                        onSelected: (_) {
+                          setState(() {
+                            _showCustomWeightInput = false;
+                            _processWeight = w;
+                            _customWeightCtrl.text =
+                                (w * 100).round().toString();
+                          });
+                        },
                       ),
-                      selected:
-                          !_showCustomWeightInput &&
-                          (_processWeight - w).abs() < 0.005,
-                      onSelected: (_) {
-                        setState(() {
-                          _showCustomWeightInput = false;
-                          _processWeight = w;
-                          _customWeightCtrl.text = (w * 100).round().toString();
-                        });
-                      },
+                      const SizedBox(width: 6),
+                    ],
+                    ChoiceChip(
+                      label: const Text('⚙️ Tùy chỉnh %'),
+                      selected: _showCustomWeightInput,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) =>
+                          setState(() => _showCustomWeightInput = true),
                     ),
-                  ChoiceChip(
-                    label: const Text('⚙️ Tùy chỉnh %'),
-                    selected: _showCustomWeightInput,
-                    onSelected: (_) =>
-                        setState(() => _showCustomWeightInput = true),
-                  ),
-                ],
+                  ],
+                ),
               ),
               if (_showCustomWeightInput) ...[
                 const SizedBox(height: 10),

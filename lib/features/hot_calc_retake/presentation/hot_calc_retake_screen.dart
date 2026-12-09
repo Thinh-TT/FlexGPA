@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
+import 'package:flexgpa/core/widgets/compact_screen_header.dart';
 import 'package:flexgpa/core/widgets/flex_card.dart';
-import 'package:flexgpa/core/widgets/theme_toggle_pill.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
+import 'package:flexgpa/domain/models/exam_schedule.dart';
 import 'package:flexgpa/domain/models/gpa_calculation_results.dart';
 import 'package:flexgpa/domain/models/retake_course.dart';
 import 'package:flexgpa/domain/models/term_course.dart';
+import 'package:flexgpa/features/exam_schedule/presentation/exam_schedule_controller.dart';
+import 'package:flexgpa/features/exam_schedule/presentation/widgets/add_edit_exam_sheet.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_payload.dart';
 import 'package:flexgpa/features/hot_calc_retake/domain/hot_calc_studio_mappers.dart';
 import 'package:flexgpa/features/hot_calc_retake/presentation/hot_calc_retake_controller.dart';
@@ -25,7 +29,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tab 2: Live semester GPA calculator (Component & Direct modes) + D/D+ Retake ROI optimizer.
+/// Tab 2: Live semester GPA calculator + D/D+ Retake ROI optimizer separated into
+/// two focused sub-tabs (`Kỳ này` | `Cải thiện (D/D+)`).
 class HotCalcRetakeScreen extends ConsumerStatefulWidget {
   const HotCalcRetakeScreen({super.key, this.section});
 
@@ -38,8 +43,6 @@ class HotCalcRetakeScreen extends ConsumerStatefulWidget {
 
 class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
   final ScrollController _scrollController = ScrollController();
-  final GlobalKey _sectionHotKey = GlobalKey();
-  final GlobalKey _sectionRetakeKey = GlobalKey();
 
   GoRouteInformationProvider? _routeInfoProvider;
   String? _lastRoutePath;
@@ -52,12 +55,6 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
     if (widget.section == 'retake') {
       _activeSection = 'retake';
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (widget.section != null) {
-        _scrollToSection(widget.section!);
-      }
-    });
   }
 
   @override
@@ -82,7 +79,7 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
   void didUpdateWidget(covariant HotCalcRetakeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.section != null && widget.section != oldWidget.section) {
-      _scheduleScrollToSection(widget.section!);
+      _switchSection(widget.section!);
     }
   }
 
@@ -109,44 +106,21 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
     _lastQuerySection = section;
 
     if (arrivedAtTab && section != null) {
-      _scheduleScrollToSection(section);
+      _switchSection(section);
     }
   }
 
-  void _scheduleScrollToSection(String section) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _scrollToSection(section);
-    });
-  }
-
-  void _scrollToSection(String section) {
+  void _switchSection(String section) {
     final String normalized = section == 'retake' ? 'retake' : 'hot';
     if (_activeSection != normalized && mounted) {
       setState(() => _activeSection = normalized);
     }
-
-    if (normalized == 'hot') {
-      if (_scrollController.hasClients) {
-        unawaited(
-          _scrollController.animateTo(
-            0.0,
-            duration: const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
-          ),
-        );
-      }
-      return;
-    }
-
-    final BuildContext? targetCtx = _sectionRetakeKey.currentContext;
-    if (targetCtx != null) {
+    if (_scrollController.hasClients) {
       unawaited(
-        Scrollable.ensureVisible(
-          targetCtx,
-          duration: const Duration(milliseconds: 350),
+        _scrollController.animateTo(
+          0.0,
+          duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          alignment: 0.04,
         ),
       );
     }
@@ -318,11 +292,11 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'Đã đưa "${scoreResult.course.name}" vào Đề xuất Cải thiện',
+            'Đã đưa "${scoreResult.course.name}" vào Học cải thiện',
           ),
           action: SnackBarAction(
             label: 'Xem ngay',
-            onPressed: () => _scrollToSection('retake'),
+            onPressed: () => _switchSection('retake'),
           ),
         ),
       );
@@ -357,15 +331,16 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final FlexThemeExtension flex = context.flexTheme;
     final HotCalcRetakeViewState viewState = ref.watch(
       hotCalcRetakeStateProvider,
     );
     final HotCalcRetakeController controller = ref.read(
       hotCalcRetakeControllerProvider,
     );
+    final Map<String, ExamSchedule> upcomingExamByCourseId = ref.watch(
+      nearestUpcomingExamByCourseIdProvider,
+    );
+    final bool isRetakeTab = _activeSection == 'retake';
 
     return SafeArea(
       bottom: false,
@@ -382,31 +357,14 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: flex.gradeSafeColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Tính Điểm & Tối Ưu Học Phần',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: AppConstants.spaceSm),
-                const ThemeTogglePill(),
-              ],
+            CompactScreenHeader(
+              title: isRetakeTab ? 'Học cải thiện' : 'Học phần kỳ này',
+              helpTopic: isRetakeTab ? HelpTopic.retake : HelpTopic.hotCalc,
+            ),
+            const SizedBox(height: 10),
+            _SubTabSwitcher(
+              activeSection: _activeSection,
+              onSelectSection: _switchSection,
             ),
             const SizedBox(height: 10),
             RuleBannerPill(
@@ -416,178 +374,184 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
               onTapScaleDetails: () =>
                   context.go('${AppConstants.routeExams}?section=scale'),
             ),
-            const SizedBox(height: 10),
-            _SectionJumpSwitcher(
-              activeSection: _activeSection,
-              onSelectSection: _scrollToSection,
-            ),
             const SizedBox(height: AppConstants.spaceMd),
-            KeyedSubtree(
-              key: _sectionHotKey,
-              child: LiveSemesterSummaryCard(
+            if (!isRetakeTab) ...[
+              LiveSemesterSummaryCard(
                 profile: viewState.profile,
                 hasSelectedScale: viewState.hasSelectedScale,
                 semesterResult: viewState.semesterResult,
                 onTapFlexNow: () => _handoffSemesterToStudio(viewState),
                 onTapSelectScale: _openScalePicker,
               ),
-            ),
-            const SizedBox(height: AppConstants.spaceMd),
-            InputModeAndRatioBar(
-              selectedMode: viewState.defaultInputMode,
-              defaultProcessWeight: viewState.defaultProcessWeight,
-              semesterLabel: viewState.profile.semesterLabel,
-              scoredCourseCount: viewState.scoredCourseCount,
-              totalCourseCount: viewState.termCourses.length,
-              showBulkApplyButton: viewState.hasCoursesNeedingBulkSync,
-              hasEnteredTermScores: viewState.hasAnyEnteredTermScore,
-              onModeChanged: controller.setDefaultInputMode,
-              onRatioSelected: (double qt) {
-                unawaited(controller.setDefaultProcessWeight(qt));
-              },
-              onApplyToAllCourses: () {
-                unawaited(() async {
-                  await controller.applyDefaultModeAndRatioToAllCourses();
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context)
-                    ..clearSnackBars()
-                    ..showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Đã đồng bộ chế độ nhập cho toàn bộ môn kỳ này',
+              const SizedBox(height: AppConstants.spaceMd),
+              InputModeAndRatioBar(
+                selectedMode: viewState.defaultInputMode,
+                defaultProcessWeight: viewState.defaultProcessWeight,
+                semesterLabel: viewState.profile.semesterLabel,
+                scoredCourseCount: viewState.scoredCourseCount,
+                totalCourseCount: viewState.termCourses.length,
+                showBulkApplyButton: viewState.hasCoursesNeedingBulkSync,
+                hasEnteredTermScores: viewState.hasAnyEnteredTermScore,
+                onModeChanged: controller.setDefaultInputMode,
+                onRatioSelected: (double qt) {
+                  unawaited(controller.setDefaultProcessWeight(qt));
+                },
+                onApplyToAllCourses: () {
+                  unawaited(() async {
+                    await controller.applyDefaultModeAndRatioToAllCourses();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context)
+                      ..clearSnackBars()
+                      ..showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Đã đồng bộ chế độ nhập cho toàn bộ môn kỳ này',
+                          ),
                         ),
+                      );
+                  }());
+                },
+              ),
+              const SizedBox(height: 12),
+              if (viewState.isLoadingTermCourses)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (viewState.termCourses.isEmpty)
+                _EmptyTermCoursesCard(
+                  onAddFirstCourse: () => _openAddCourseSheet(viewState),
+                )
+              else ...[
+                for (final TermCourse course in viewState.termCourses) ...[
+                  TermCourseCard(
+                    key: ValueKey<String>('term_card_${course.id}'),
+                    course: course,
+                    scoreResult: viewState.resultForCourse(course.id),
+                    activeScale: viewState.activeScale,
+                    defaultProcessWeight: viewState.defaultProcessWeight,
+                    onProcessScoreChanged: (double? val) {
+                      unawaited(
+                        controller.updateCourseComponentScores(
+                          course,
+                          processScore: val,
+                          updateProcess: true,
+                        ),
+                      );
+                    },
+                    onFinalScoreChanged: (double? val) {
+                      unawaited(
+                        controller.updateCourseComponentScores(
+                          course,
+                          finalScore: val,
+                          updateFinal: true,
+                        ),
+                      );
+                    },
+                    onDirectScoreChanged: (double? val) {
+                      unawaited(
+                        controller.updateCourseDirectScore(course, val),
+                      );
+                    },
+                    onSwitchModeAndWeight: (CourseInputMode mode, double? qt) {
+                      unawaited(
+                        controller.switchSingleCourseMode(
+                          course,
+                          targetMode: mode,
+                          processWeight: qt,
+                        ),
+                      );
+                    },
+                    onEditDetails: () =>
+                        _openEditCourseSheet(viewState, course),
+                    onDelete: () => _deleteTermCourseWithUndo(course),
+                    onAddToRetake: viewState.hasSelectedScale
+                        ? (CourseScoreResult res) =>
+                              _addTermCourseToRetake(viewState, res)
+                        : null,
+                    linkedUpcomingExam: upcomingExamByCourseId[course.id],
+                    onTapExamShortcut: () {
+                      unawaited(HapticFeedback.selectionClick());
+                      final ExamSchedule? linked =
+                          upcomingExamByCourseId[course.id];
+                      if (linked != null) {
+                        context.go(AppConstants.routeExams);
+                      } else {
+                        unawaited(
+                          showAddEditExamSheet(context, initialCourse: course),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                OutlinedButton.icon(
+                  onPressed: () => _openAddCourseSheet(viewState),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppConstants.radiusDefault,
                       ),
-                    );
-                }());
-              },
-            ),
-            const SizedBox(height: 12),
-            if (viewState.isLoadingTermCourses)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (viewState.termCourses.isEmpty)
-              _EmptyTermCoursesCard(
-                onAddFirstCourse: () => _openAddCourseSheet(viewState),
-              )
-            else ...[
-              for (final TermCourse course in viewState.termCourses) ...[
-                TermCourseCard(
-                  key: ValueKey<String>('term_card_${course.id}'),
-                  course: course,
-                  scoreResult: viewState.resultForCourse(course.id),
-                  activeScale: viewState.activeScale,
-                  defaultProcessWeight: viewState.defaultProcessWeight,
-                  onProcessScoreChanged: (double? val) {
-                    unawaited(
-                      controller.updateCourseComponentScores(
-                        course,
-                        processScore: val,
-                        updateProcess: true,
-                      ),
-                    );
-                  },
-                  onFinalScoreChanged: (double? val) {
-                    unawaited(
-                      controller.updateCourseComponentScores(
-                        course,
-                        finalScore: val,
-                        updateFinal: true,
-                      ),
-                    );
-                  },
-                  onDirectScoreChanged: (double? val) {
-                    unawaited(controller.updateCourseDirectScore(course, val));
-                  },
-                  onSwitchModeAndWeight: (CourseInputMode mode, double? qt) {
-                    unawaited(
-                      controller.switchSingleCourseMode(
-                        course,
-                        targetMode: mode,
-                        processWeight: qt,
-                      ),
-                    );
-                  },
-                  onEditDetails: () =>
-                      _openEditCourseSheet(viewState, course),
-                  onDelete: () => _deleteTermCourseWithUndo(course),
-                  onAddToRetake: viewState.hasSelectedScale
-                      ? (CourseScoreResult res) =>
-                            _addTermCourseToRetake(viewState, res)
-                      : null,
-                ),
-                const SizedBox(height: 12),
-              ],
-              OutlinedButton.icon(
-                onPressed: () => _openAddCourseSheet(viewState),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.radiusDefault,
                     ),
                   ),
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 19),
+                  label: const Text('Thêm môn học kỳ này'),
                 ),
-                icon: const Icon(Icons.add_circle_outline_rounded, size: 19),
-                label: const Text('Thêm môn học kỳ này'),
-              ),
-            ],
-            const SizedBox(height: AppConstants.spaceLg),
-            Divider(color: scheme.outlineVariant.withValues(alpha: 0.6)),
-            const SizedBox(height: AppConstants.spaceMd),
-            KeyedSubtree(
-              key: _sectionRetakeKey,
-              child: RetakeSectionHeader(
+              ],
+            ] else ...[
+              RetakeSectionHeader(
                 activeScale: viewState.activeScale,
                 accumulatedCredits: viewState.profile.accumulatedCredits,
                 conditionalOrFailCount: viewState.conditionalOrFailRetakeCount,
+                hasRetakeCourses:
+                    viewState.retakeSummary.rankedCourses.isNotEmpty,
                 onTapAddRetake: () => _openAddRetakeSheet(viewState),
                 onGoToProfileTab: () => context.go(AppConstants.routeHome),
               ),
-            ),
-            const SizedBox(height: 12),
-            if (viewState.isLoadingRetakeCourses)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (viewState.retakeSummary.rankedCourses.isEmpty)
-              _EmptyRetakeCard(
-                onAddFirstRetake: () => _openAddRetakeSheet(viewState),
-              )
-            else ...[
-              for (final RetakeRoiResult roi
-                  in viewState.retakeSummary.rankedCourses) ...[
-                RetakePriorityCard(
-                  key: ValueKey<String>('retake_card_${roi.course.id}'),
-                  result: roi,
-                  currentCumulativeGpa: viewState.profile.currentGpa,
-                  onQuickSwitchTarget: () {
-                    unawaited(
-                      controller.quickSwitchRetakeTarget(
-                        roi.course,
-                        viewState.activeScale,
-                      ),
-                    );
-                  },
-                  onTogglePlanned: () {
-                    unawaited(
-                      controller.toggleRetakePlanned(
-                        roi.course.id,
-                        !roi.course.isPlanned,
-                      ),
-                    );
-                  },
-                  onEdit: () => _openEditRetakeSheet(viewState, roi.course),
-                  onDelete: () => _deleteRetakeCourseWithUndo(roi.course),
+              const SizedBox(height: 12),
+              if (viewState.isLoadingRetakeCourses)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (viewState.retakeSummary.rankedCourses.isEmpty)
+                _EmptyRetakeCard(
+                  onAddFirstRetake: () => _openAddRetakeSheet(viewState),
+                )
+              else ...[
+                for (final RetakeRoiResult roi
+                    in viewState.retakeSummary.rankedCourses) ...[
+                  RetakePriorityCard(
+                    key: ValueKey<String>('retake_card_${roi.course.id}'),
+                    result: roi,
+                    currentCumulativeGpa: viewState.profile.currentGpa,
+                    onQuickSwitchTarget: () {
+                      unawaited(
+                        controller.quickSwitchRetakeTarget(
+                          roi.course,
+                          viewState.activeScale,
+                        ),
+                      );
+                    },
+                    onTogglePlanned: () {
+                      unawaited(
+                        controller.toggleRetakePlanned(
+                          roi.course.id,
+                          !roi.course.isPlanned,
+                        ),
+                      );
+                    },
+                    onEdit: () => _openEditRetakeSheet(viewState, roi.course),
+                    onDelete: () => _deleteRetakeCourseWithUndo(roi.course),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                RetakeCampaignSummaryBar(
+                  summary: viewState.retakeSummary,
+                  onTapFlexRetake: () => _handoffRetakeToStudio(viewState),
                 ),
-                const SizedBox(height: 12),
               ],
-              RetakeCampaignSummaryBar(
-                summary: viewState.retakeSummary,
-                onTapFlexRetake: () => _handoffRetakeToStudio(viewState),
-              ),
             ],
           ],
         ),
@@ -596,8 +560,8 @@ class _HotCalcRetakeScreenState extends ConsumerState<HotCalcRetakeScreen> {
   }
 }
 
-class _SectionJumpSwitcher extends StatelessWidget {
-  const _SectionJumpSwitcher({
+class _SubTabSwitcher extends StatelessWidget {
+  const _SubTabSwitcher({
     required this.activeSection,
     required this.onSelectSection,
   });
@@ -607,8 +571,7 @@ class _SectionJumpSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     final FlexThemeExtension flex = context.flexTheme;
 
     return Container(
@@ -621,9 +584,9 @@ class _SectionJumpSwitcher extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _JumpPill(
+            child: _SubTabPill(
               icon: Icons.bolt_rounded,
-              label: 'Tính nóng kỳ này',
+              label: 'Kỳ này',
               selected: activeSection == 'hot',
               scheme: scheme,
               onTap: () {
@@ -634,7 +597,7 @@ class _SectionJumpSwitcher extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Expanded(
-            child: _JumpPill(
+            child: _SubTabPill(
               icon: Icons.autorenew_rounded,
               label: 'Cải thiện (D/D+)',
               selected: activeSection == 'retake',
@@ -651,8 +614,8 @@ class _SectionJumpSwitcher extends StatelessWidget {
   }
 }
 
-class _JumpPill extends StatelessWidget {
-  const _JumpPill({
+class _SubTabPill extends StatelessWidget {
+  const _SubTabPill({
     required this.icon,
     required this.label,
     required this.selected,
@@ -730,12 +693,12 @@ class _EmptyTermCoursesCard extends StatelessWidget {
         children: [
           Icon(
             Icons.calculate_outlined,
-            size: 36,
+            size: 34,
             color: scheme.primary,
           ),
           const SizedBox(height: 8),
           Text(
-            'Chưa có môn học nào trong kỳ này',
+            'Chưa có môn học kỳ này',
             textAlign: TextAlign.center,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
@@ -743,7 +706,7 @@ class _EmptyTermCoursesCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Thêm từng môn để tính nóng GPA kỳ này (hỗ trợ điểm thành phần kèm gợi ý điểm thi CK, hoặc nhập thẳng điểm tổng kết).',
+            'Thêm môn để tính nhanh GPA và xem điểm thi CK tối thiểu.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -784,7 +747,7 @@ class _EmptyRetakeCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Chưa có môn điểm thấp cần tối ưu',
+            'Chưa có môn điểm thấp',
             textAlign: TextAlign.center,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
@@ -792,7 +755,7 @@ class _EmptyRetakeCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Liệt kê nhanh các môn điểm D, D+, C để hệ thống xếp hạng môn học cải thiện giúp kéo GPA tích lũy mạnh nhất.',
+            'Thêm môn D, D+, C để xếp hạng môn học lại kéo GPA mạnh nhất.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -802,7 +765,7 @@ class _EmptyRetakeCard extends StatelessWidget {
           FilledButton.tonalIcon(
             onPressed: onAddFirstRetake,
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Thêm môn điểm D / D+ đầu tiên'),
+            label: const Text('Thêm môn điểm thấp'),
           ),
         ],
       ),

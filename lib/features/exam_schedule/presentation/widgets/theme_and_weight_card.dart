@@ -137,8 +137,8 @@ class ThemeAndWeightCard extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text(
                   settings.defaultProcessWeight != null
-                      ? '${(settings.defaultProcessWeight! * 100).round()}% Quá trình - ${((1 - settings.defaultProcessWeight!) * 100).round()}% Cuối kỳ. Tự động áp dụng cho môn học mới ở Tab 2.'
-                      : 'Chưa chọn tỷ lệ thành phần mặc định — Hãy chọn nhanh bên dưới hoặc chọn trường ở phần Thang điểm.',
+                      ? '${(settings.defaultProcessWeight! * 100).round()}% Quá trình • ${((1 - settings.defaultProcessWeight!) * 100).round()}% Cuối kỳ'
+                      : 'Chọn tỷ lệ mặc định cho môn mới',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

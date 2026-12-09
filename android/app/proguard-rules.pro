@@ -20,5 +20,10 @@
 -keep class org.sqlite.** { *; }
 -dontwarn org.sqlite.**
 
+# Home Screen Widget provider & home_widget plugin (T09)
+-keep class com.flexgpa.flexgpa.ExamCountdownWidgetProvider { *; }
+-keep class es.antonborri.home_widget.** { *; }
+-dontwarn es.antonborri.home_widget.**
+
 # Optional Flutter deferred components Play Core references
 -dontwarn com.google.android.play.core.**

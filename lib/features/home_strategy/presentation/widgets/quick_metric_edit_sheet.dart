@@ -1,5 +1,6 @@
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/widgets/primary_gradient_button.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/data/preferences/app_settings_repository.dart';
 import 'package:flexgpa/domain/models/quick_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -163,18 +164,35 @@ class _QuickMetricEditSheetState extends ConsumerState<QuickMetricEditSheet> {
                 Expanded(
                   child: Text(
                     'Cập nhật 4 chỉ số nền tảng',
-                    style: theme.textTheme.headlineSmall?.copyWith(
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TextButton(
-                  onPressed: _applyFreshmanPreset,
-                  child: const Text('Năm nhất (0 TC)'),
+                const SizedBox(width: 6),
+                const ScreenHelpButton(topic: HelpTopic.quickMetrics),
+                IconButton(
+                  tooltip: 'Đóng',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _applyFreshmanPreset,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                ),
+                icon: const Icon(Icons.bolt_rounded, size: 16),
+                label: const Text('Năm nhất (0 TC)'),
+              ),
+            ),
+            const SizedBox(height: 8),
             TextFormField(
               controller: _totalCtrl,
               autofocus:

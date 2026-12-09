@@ -94,25 +94,25 @@ class StudioEditorDockState extends State<StudioEditorDock> {
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // 1. TEMPLATE SELECTOR CAROUSEL
           _buildTemplateCarousel(isDark),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
           // 2. TOOL CATEGORY TABS (Meme / Màu / Chữ)
           _buildToolTabs(scheme, isDark),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
           // 3. TOOL CONTENT BODY
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             child: _buildTabContent(activeSticker, isDark),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           // 4. ACTION BUTTONS: SHARE + DOWNLOAD HD
           Row(
@@ -193,7 +193,7 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                       label: Text(
                         widget.viewState.isExporting
                             ? 'Đang xuất HD...'
-                            : 'Tải ảnh HD ⬇️',
+                            : 'Tải ảnh HD',
                         style: const TextStyle(
                           fontFamily: AppConstants.fontFamily,
                           fontSize: 12.5,

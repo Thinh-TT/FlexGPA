@@ -179,7 +179,7 @@ class GradingScaleSection extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Áp dụng cho trường có quy chế làm tròn 0.5 (như Điều 15 HUTECH)',
+                        'Bật nếu trường bạn làm tròn QT/CK đến 0.5',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -302,7 +302,7 @@ class GradingScaleSection extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Hãy chạm vào một trong các Preset phía trên hoặc bấm ⚙️ Tùy chỉnh để xem ma trận quy đổi điểm.',
+            'Chạm 1 preset phía trên hoặc ⚙️ Tùy chỉnh để xem bảng quy đổi.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,

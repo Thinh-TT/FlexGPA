@@ -53,8 +53,8 @@ class LiveSemesterSummaryCard extends StatelessWidget {
         GradingScaleEngine.classifyCumulativeGpa(profile.currentGpa);
 
     final String semesterTag = profile.semesterLabel.trim().isNotEmpty
-        ? '${profile.semesterLabel.trim()} • Chưa chốt sổ'
-        : '${AppConstants.defaultSemesterLabel} • Chưa chốt sổ';
+        ? profile.semesterLabel.trim()
+        : AppConstants.defaultSemesterLabel;
 
     final String termCreditsLabel = registeredCredits > scoredCredits
         ? '$scoredCredits/$registeredCredits TC'
@@ -67,37 +67,26 @@ class LiveSemesterSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
+          Row(
             children: [
-              const GradeBadge(
-                label: 'GIẢ LẬP TỨC THỜI',
-                leadingIcon: Icons.bolt_rounded,
-                tone: GradeBadgeTone.neutral,
-                compact: true,
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: flex.subtleSurface,
-                  borderRadius: BorderRadius.circular(AppConstants.radiusFull),
-                  border: Border.all(color: flex.cardBorder),
-                ),
+              Expanded(
                 child: Text(
                   semesterTag,
-                  style: theme.textTheme.labelSmall?.copyWith(
+                  style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
+              if (hasScoredCourses)
+                GradeBadge(
+                  label: '$termCreditsLabel đã có điểm',
+                  tone: GradeBadgeTone.safe,
+                  compact: true,
+                ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,10 +104,8 @@ class LiveSemesterSummaryCard extends StatelessWidget {
                             tone: _toneForClassification(termClass),
                             compact: true,
                           )
-                        : GradeBadge(
-                            label: hasSelectedScale
-                                ? 'Chờ nhập điểm'
-                                : 'Cần chọn thang điểm',
+                        : const GradeBadge(
+                            label: 'Chờ điểm',
                             tone: GradeBadgeTone.neutral,
                             compact: true,
                           ),
@@ -142,39 +129,12 @@ class LiveSemesterSummaryCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           PrimaryGradientButton(
-            label: '✨ Tạo thẻ Flex kết quả kỳ này ngay',
+            label: '✨ Tạo thẻ Flex kỳ này',
             trailingIcon: Icons.arrow_forward_rounded,
             onPressed: hasScoredCourses ? onTapFlexNow : null,
           ),
-          if (!hasSelectedScale) ...[
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: onTapSelectScale,
-              borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(
-                  'Chọn thang điểm trường ở trên để mở khóa tính điểm & thẻ Flex →',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ] else if (!hasScoredCourses) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Nhập điểm ít nhất 1 môn kỳ này để tự động tính GPA và mở khóa thẻ Flex.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
         ],
       ),
     );

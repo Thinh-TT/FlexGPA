@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flexgpa/data/database/app_database.dart';
 import 'package:flexgpa/domain/models/exam_schedule.dart';
+import 'package:flexgpa/domain/models/exam_target_insight.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Repository managing exam and project deadlines in Drift SQLite.
@@ -64,6 +65,32 @@ class ExamScheduleRepository {
         );
   }
 
+  Future<void> updateStudyChecklist({
+    required String id,
+    required List<ExamChecklistItem> items,
+  }) async {
+    await (_db.update(_db.examSchedules)
+          ..where(($ExamSchedulesTable t) => t.id.equals(id)))
+        .write(
+          ExamSchedulesCompanion(
+            studyChecklistJson: Value<String>(_encodeChecklist(items)),
+          ),
+        );
+  }
+
+  Future<void> updateTargetTier({
+    required String id,
+    required String? targetTierLetter,
+  }) async {
+    await (_db.update(_db.examSchedules)
+          ..where(($ExamSchedulesTable t) => t.id.equals(id)))
+        .write(
+          ExamSchedulesCompanion(
+            targetTierLetter: Value<String?>(targetTierLetter),
+          ),
+        );
+  }
+
   Future<void> deleteById(String id) async {
     await (_db.delete(_db.examSchedules)
           ..where(($ExamSchedulesTable t) => t.id.equals(id)))
@@ -87,6 +114,9 @@ class ExamScheduleRepository {
       reminderEnabled: row.reminderEnabled,
       isCompleted: row.isCompleted,
       notificationIds: _decodeNotificationIds(row.notificationIdsJson),
+      linkedCourseId: row.linkedCourseId,
+      targetTierLetter: row.targetTierLetter,
+      studyChecklist: _decodeChecklist(row.studyChecklistJson),
       createdAt: row.createdAt,
     );
   }
@@ -104,6 +134,9 @@ class ExamScheduleRepository {
       reminderEnabled: Value<bool>(exam.reminderEnabled),
       isCompleted: Value<bool>(exam.isCompleted),
       notificationIdsJson: Value<String>(jsonEncode(exam.notificationIds)),
+      linkedCourseId: Value<String?>(exam.linkedCourseId),
+      targetTierLetter: Value<String?>(exam.targetTierLetter),
+      studyChecklistJson: Value<String>(_encodeChecklist(exam.studyChecklist)),
       createdAt: Value<DateTime>(exam.createdAt),
     );
   }
@@ -121,6 +154,27 @@ class ExamScheduleRepository {
       // Fallback to empty list if stored JSON is corrupted.
     }
     return const <int>[];
+  }
+
+  static List<ExamChecklistItem> _decodeChecklist(String rawJson) {
+    try {
+      final Object? decoded = jsonDecode(rawJson);
+      if (decoded is List<dynamic>) {
+        return decoded
+            .map(ExamChecklistItem.tryFromJson)
+            .whereType<ExamChecklistItem>()
+            .toList(growable: false);
+      }
+    } catch (_) {
+      // Fallback to empty list if stored JSON is corrupted.
+    }
+    return const <ExamChecklistItem>[];
+  }
+
+  static String _encodeChecklist(List<ExamChecklistItem> items) {
+    return jsonEncode(
+      items.map((ExamChecklistItem i) => i.toJson()).toList(growable: false),
+    );
   }
 }
 

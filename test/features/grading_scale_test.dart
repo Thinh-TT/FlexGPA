@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/theme_provider.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/data/database/app_database.dart';
 import 'package:flexgpa/data/repositories/grading_scale_repository.dart';
 import 'package:flexgpa/domain/engines/preset_grading_scales.dart';
@@ -38,6 +39,13 @@ void main() {
 
           expect(find.text('⚙️ Thiết Lập Thang Điểm Tùy Chỉnh'), findsOneWidget);
           expect(find.text('Danh Sách Bậc Điểm (8 bậc)'), findsOneWidget);
+
+          // Open contextual (?) help sheet inside CustomScaleEditorSheet
+          await tester.tap(find.byType(ScreenHelpButton));
+          await tester.pumpAndSettle();
+          expect(find.text('Thiết lập thang điểm tùy chỉnh'), findsOneWidget);
+          await tester.tap(find.text('Đã hiểu'));
+          await tester.pumpAndSettle();
 
           // Clone from HUTECH preset
           final hutechChip = find.text('HUTECH (Điều 15)');

@@ -2,6 +2,7 @@ import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/flex_card.dart';
 import 'package:flexgpa/core/widgets/grade_badge.dart';
+import 'package:flexgpa/domain/models/exam_schedule.dart';
 import 'package:flexgpa/domain/models/gpa_calculation_results.dart';
 import 'package:flexgpa/domain/models/grade_tier.dart';
 import 'package:flexgpa/domain/models/grading_scale.dart';
@@ -25,6 +26,8 @@ class TermCourseCard extends StatefulWidget {
     required this.onEditDetails,
     required this.onDelete,
     this.onAddToRetake,
+    this.linkedUpcomingExam,
+    this.onTapExamShortcut,
   });
 
   final TermCourse course;
@@ -39,6 +42,8 @@ class TermCourseCard extends StatefulWidget {
   final VoidCallback onEditDetails;
   final VoidCallback onDelete;
   final ValueChanged<CourseScoreResult>? onAddToRetake;
+  final ExamSchedule? linkedUpcomingExam;
+  final VoidCallback? onTapExamShortcut;
 
   @override
   State<TermCourseCard> createState() => _TermCourseCardState();
@@ -488,6 +493,13 @@ class _TermCourseCardState extends State<TermCourseCard> {
               scoreResult: res,
               onAddToRetake: widget.onAddToRetake,
             ),
+            if (widget.onTapExamShortcut != null) ...[
+              const SizedBox(height: 8),
+              _CourseExamShortcutStrip(
+                linkedExam: widget.linkedUpcomingExam,
+                onTap: widget.onTapExamShortcut!,
+              ),
+            ],
           ],
         ),
       ),
@@ -715,13 +727,13 @@ class _FinalExamHintSection extends StatelessWidget {
 
     if (activeScale == null) {
       return Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: scheme.primaryContainer.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
-          '💡 Đã có điểm QT! Chọn thang điểm trường để xem điểm thi cuối kỳ tối thiểu đạt A / B+ / B.',
+          '💡 Chọn thang điểm trường để xem điểm thi CK tối thiểu.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.primary,
             fontWeight: FontWeight.w600,
@@ -1033,6 +1045,114 @@ class _CourseFooterStatus extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _CourseExamShortcutStrip extends StatelessWidget {
+  const _CourseExamShortcutStrip({
+    required this.linkedExam,
+    required this.onTap,
+  });
+
+  final ExamSchedule? linkedExam;
+  final VoidCallback onTap;
+
+  static String _formatCountdownLabel(ExamSchedule exam) {
+    final Duration remaining = exam.examDateTime.difference(DateTime.now());
+    final String timePart;
+    if (remaining.inDays >= 1) {
+      timePart = 'Thi còn ${remaining.inDays} ngày';
+    } else if (remaining.inHours >= 1) {
+      timePart = 'Thi còn ${remaining.inHours} giờ';
+    } else {
+      timePart = 'Sắp thi hôm nay';
+    }
+    if (exam.room.trim().isNotEmpty && exam.room.trim() != 'Phòng chưa xếp') {
+      return '$timePart • ${exam.room.trim()}';
+    }
+    return timePart;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    final FlexThemeExtension flex = context.flexTheme;
+    final ExamSchedule? exam = linkedExam;
+
+    if (exam != null) {
+      final bool isUrgent =
+          exam.examDateTime.difference(DateTime.now()).inDays <= 3;
+      final Color accent = isUrgent ? flex.gradeWarningColor : scheme.primary;
+      final Color bg = isUrgent
+          ? flex.gradeWarningBg
+          : scheme.primaryContainer.withValues(alpha: 0.35);
+
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: accent.withValues(alpha: 0.25)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.alarm_rounded, size: 15, color: accent),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _formatCountdownLabel(exam),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Xem lịch →',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          minimumSize: const Size(0, 30),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        icon: Icon(
+          Icons.event_note_outlined,
+          size: 15,
+          color: scheme.primary,
+        ),
+        label: Text(
+          'Đặt lịch thi',
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: scheme.primary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
     );
   }
 }

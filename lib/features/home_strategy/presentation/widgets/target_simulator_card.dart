@@ -111,15 +111,7 @@ class TargetSimulatorCard extends StatelessWidget {
               },
             ),
           ),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _ScaleTickLabel('2.50 (Khá)'),
-              _ScaleTickLabel('3.20 (Giỏi)'),
-              _ScaleTickLabel('3.60 (Xuất sắc)'),
-            ],
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
@@ -167,27 +159,6 @@ class TargetSimulatorCard extends StatelessWidget {
           else
             _RecommendedPlansList(scale: scale, result: result),
         ],
-      ),
-    );
-  }
-}
-
-class _ScaleTickLabel extends StatelessWidget {
-  const _ScaleTickLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Flexible(
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }
@@ -348,8 +319,8 @@ class _MissionCalloutBox extends StatelessWidget {
               children: [
                 Text(
                   feasibility == StrategyFeasibility.alreadyAchieved
-                      ? 'GPA kỳ tối thiểu để giữ mục tiêu:'
-                      : 'Cần đạt GPA học kỳ:',
+                      ? 'GPA kỳ để giữ mốc:'
+                      : 'Cần GPA học kỳ:',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -363,33 +334,10 @@ class _MissionCalloutBox extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              _adviceText(result),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
           ],
         ],
       ),
     );
-  }
-
-  static String _adviceText(GpaStrategyResult result) {
-    return switch (result.feasibility) {
-      StrategyFeasibility.alreadyAchieved =>
-        'Bạn đã đạt hoặc vượt mục tiêu tích lũy (${result.currentGpa.toStringAsFixed(2)}). Duy trì nhịp học ổn định để bứt phá xa hơn!',
-      StrategyFeasibility.comfortable =>
-        'Mục tiêu rất vừa sức với ${result.nextTermCredits} tín chỉ — tập trung giữ vững điểm B/B+ ở các môn nền tảng.',
-      StrategyFeasibility.balanced =>
-        'Kế hoạch cân bằng, khả thi cao nếu giữ phần lớn các môn từ B trở lên.',
-      StrategyFeasibility.challenging =>
-        'Thách thức cao với ${result.nextTermCredits} tín chỉ nhưng hoàn toàn khả thi nếu phân bổ tối ưu điểm A ở các môn 3–4 TC!',
-      StrategyFeasibility.extreme =>
-        'Sát trần hệ 4.00 — cần tập trung tối đa toàn bộ môn đạt điểm cao nhất (hoặc học cải thiện thêm môn D/D+).',
-      StrategyFeasibility.impossible => '',
-    };
   }
 }
 
@@ -405,41 +353,33 @@ class _UnselectedScalePlanPrompt extends StatelessWidget {
     final FlexThemeExtension flex = context.flexTheme;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: flex.subtleSurface,
         borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
         border: Border.all(color: flex.cardBorder),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(Icons.checklist_rounded, size: 18, color: scheme.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Tổ hợp điểm chữ đề xuất',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+          Icon(Icons.checklist_rounded, size: 18, color: scheme.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Chọn trường để xem tổ hợp điểm chữ đề xuất',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Chọn trường / thang điểm để xem tổ hợp điểm chữ đề xuất phù hợp quy chế trường bạn.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 10),
-          FilledButton.tonalIcon(
+          const SizedBox(width: 6),
+          TextButton(
             onPressed: onOpenScalePicker,
-            icon: const Icon(Icons.school_outlined, size: 18),
-            label: const Text('Chọn thang điểm ngay'),
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('Chọn'),
           ),
         ],
       ),

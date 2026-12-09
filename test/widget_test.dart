@@ -5,11 +5,15 @@ import 'package:flexgpa/core/theme/theme_provider.dart';
 import 'package:flexgpa/core/widgets/flex_card.dart';
 import 'package:flexgpa/core/widgets/grade_badge.dart';
 import 'package:flexgpa/core/widgets/primary_gradient_button.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/core/widgets/theme_toggle_pill.dart';
 import 'package:flexgpa/data/database/app_database.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flexgpa/features/onboarding/presentation/school_setup_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
+import 'package:flexgpa/features/onboarding/presentation/welcome_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<SharedPreferences> _initPrefs([Map<String, Object>? initial]) async {
@@ -21,11 +25,13 @@ Widget _buildTestApp(
   SharedPreferences prefs,
   AppDatabase db, {
   double textScale = 1.0,
+  Duration splashDuration = Duration.zero,
 }) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       appDatabaseProvider.overrideWithValue(db),
+      splashDurationProvider.overrideWithValue(splashDuration),
     ],
     child: Builder(
       builder: (BuildContext context) {
@@ -56,14 +62,36 @@ void main() {
   }
 
   testWidgets(
-    'App starts in Light Mode by default with unselected university state',
+    'First launch follows Splash -> Welcome -> SchoolSetup (no pre-selected school) -> Home with sample badge',
     (WidgetTester tester) async {
       final SharedPreferences prefs = await _initPrefs();
       await runWithDb(tester, (AppDatabase db) async {
-        await tester.pumpWidget(_buildTestApp(prefs, db));
+        await tester.pumpWidget(
+          _buildTestApp(
+            prefs,
+            db,
+            splashDuration: const Duration(milliseconds: 800),
+          ),
+        );
+        // Splash screen renders immediately on launch
+        expect(find.byType(SplashScreen), findsOneWidget);
+        expect(find.text('Trợ lý GPA cho sinh viên'), findsOneWidget);
+
+        await tester.pump(const Duration(milliseconds: 900));
         await tester.pumpAndSettle();
 
-        // Dismiss first-launch onboarding with "Để sau" to inspect blank state.
+        // Welcome screen appears on first launch
+        expect(find.byType(WelcomeScreen), findsOneWidget);
+        expect(find.text('Bắt đầu'), findsOneWidget);
+
+        await tester.tap(find.text('Bắt đầu'));
+        await tester.pumpAndSettle();
+
+        // Full-screen School Setup with NO pre-selected university
+        expect(find.byType(SchoolSetupScreen), findsOneWidget);
+        expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+
+        // Defer with "Để sau" to inspect blank state on Home
         await tester.tap(find.text('Để sau'));
         await tester.pumpAndSettle();
 
@@ -71,7 +99,8 @@ void main() {
           find.byType(Scaffold),
         );
         expect(Theme.of(scaffoldContext).brightness, Brightness.light);
-        expect(find.text('Chọn trường / Thang điểm của bạn'), findsOneWidget);
+        expect(find.text('Chọn trường / Thang điểm'), findsOneWidget);
+        expect(find.text('Số mẫu • Chạm để nhập số của bạn'), findsOneWidget);
         expect(find.textContaining('HUTECH'), findsNothing);
       });
     },
@@ -88,7 +117,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ThemeTogglePill), findsOneWidget);
-        expect(find.text('Sáng'), findsOneWidget);
+        expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
 
         await tester.tap(find.byType(ThemeTogglePill));
         await tester.pumpAndSettle();
@@ -96,7 +125,7 @@ void main() {
         BuildContext scaffoldContext = tester.element(find.byType(Scaffold));
         expect(Theme.of(scaffoldContext).brightness, Brightness.dark);
         expect(prefs.getString(AppConstants.prefThemeMode), 'dark');
-        expect(find.text('Tối'), findsOneWidget);
+        expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
 
         // Simulate cold restart with persisted SharedPreferences
         await tester.pumpWidget(const SizedBox.shrink());
@@ -142,7 +171,7 @@ void main() {
   });
 
   testWidgets(
-    '4-tab GoRouter navigation works, shows HOT badge, and preserves scroll state',
+    '4-tab GoRouter navigation works with compact labels, (?) help sheets, and preserves scroll state',
     (WidgetTester tester) async {
       final SharedPreferences prefs = await _initPrefs({
         AppConstants.prefHasCompletedQuickSetup: true,
@@ -151,12 +180,19 @@ void main() {
         await tester.pumpWidget(_buildTestApp(prefs, db));
         await tester.pumpAndSettle();
 
-        // Verify all 4 tabs and HOT badge exist
-        expect(find.text('Tính GPA'), findsOneWidget);
-        expect(find.text('Cải thiện'), findsOneWidget);
-        expect(find.text('Flex Studio'), findsOneWidget);
+        // Verify all 4 compact tab labels and HOT badge exist
+        expect(find.text('Tổng quan'), findsOneWidget);
+        expect(find.text('Học phần'), findsOneWidget);
+        expect(find.text('Studio'), findsOneWidget);
         expect(find.text('HOT'), findsOneWidget);
         expect(find.text('Lịch thi'), findsOneWidget);
+
+        // Tap (?) Help button on Tab 1
+        await tester.tap(find.byType(ScreenHelpButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Tổng quan & Chiến lược GPA'), findsOneWidget);
+        await tester.tap(find.text('Đã hiểu'));
+        await tester.pumpAndSettle();
 
         // Scroll Tab 1 slightly
         final Finder homeScroll = find.byKey(
@@ -169,23 +205,59 @@ void main() {
         );
         final double savedOffset = homeScrollable.position.pixels;
 
-        // Switch to Tab 2
-        await tester.tap(find.text('Cải thiện'));
+        // Switch to Tab 2 (Học phần) and test (?) Help on both sub-tabs
+        await tester.tap(find.text('Học phần'));
         await tester.pumpAndSettle();
-        expect(find.text('Tính Điểm & Tối Ưu Học Phần'), findsOneWidget);
+        expect(find.text('Học phần kỳ này'), findsOneWidget);
 
-        // Switch to Tab 3 (Flex Studio)
-        await tester.tap(find.text('Flex Studio'));
+        await tester.tap(find.byType(ScreenHelpButton));
         await tester.pumpAndSettle();
-        expect(find.text('Xưởng Chế Thẻ Điểm & Meme Viral'), findsOneWidget);
+        expect(find.text('Tính điểm kỳ này'), findsOneWidget);
+        await tester.tap(find.text('Đã hiểu'));
+        await tester.pumpAndSettle();
 
-        // Switch to Tab 4 (Lịch thi)
+        await tester.tap(find.text('Cải thiện (D/D+)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Học cải thiện'), findsOneWidget);
+
+        await tester.tap(find.byType(ScreenHelpButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Học cải thiện (D / D+)'), findsOneWidget);
+        await tester.tap(find.text('Đã hiểu'));
+        await tester.pumpAndSettle();
+
+        // Switch to Tab 3 (Studio) and test (?) Help
+        await tester.tap(find.text('Studio'));
+        await tester.pumpAndSettle();
+        expect(find.text('Flex Studio'), findsOneWidget);
+
+        await tester.tap(find.byType(ScreenHelpButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Hướng dẫn nhanh'), findsOneWidget);
+        await tester.tap(find.text('Đã hiểu'));
+        await tester.pumpAndSettle();
+
+        // Switch to Tab 4 (Lịch thi | Cài đặt) and test (?) Help on both sub-tabs
         await tester.tap(find.text('Lịch thi'));
         await tester.pumpAndSettle();
-        expect(find.text('Lịch Thi & Thang Điểm'), findsOneWidget);
+        expect(find.text('Thêm'), findsOneWidget);
+
+        await tester.tap(find.byType(ScreenHelpButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Chiến trường Lịch thi'), findsOneWidget);
+        await tester.tap(find.text('Đã hiểu'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Cài đặt'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(ScreenHelpButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Thang điểm & Cài đặt'), findsOneWidget);
+        await tester.tap(find.text('Đã hiểu'));
+        await tester.pumpAndSettle();
 
         // Return to Tab 1 and verify scroll position preserved
-        await tester.tap(find.text('Tính GPA'));
+        await tester.tap(find.text('Tổng quan'));
         await tester.pumpAndSettle();
         final ScrollableState restoredScrollable = tester.state<ScrollableState>(
           find.descendant(
@@ -217,12 +289,12 @@ void main() {
 
         // Switch across all tabs in Light Mode
         for (final String tabLabel in const [
-          'Cải thiện',
-          'Flex Studio',
+          'Học phần',
+          'Studio',
           'Lịch thi',
-          'Tính GPA',
+          'Tổng quan',
         ]) {
-          await tester.tap(find.text(tabLabel));
+          await tester.tap(find.text(tabLabel).last);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         }
@@ -232,12 +304,12 @@ void main() {
         await tester.pumpAndSettle();
 
         for (final String tabLabel in const [
-          'Cải thiện',
-          'Flex Studio',
+          'Học phần',
+          'Studio',
           'Lịch thi',
-          'Tính GPA',
+          'Tổng quan',
         ]) {
-          await tester.tap(find.text(tabLabel));
+          await tester.tap(find.text(tabLabel).last);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
         }

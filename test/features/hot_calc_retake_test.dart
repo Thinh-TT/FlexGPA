@@ -13,6 +13,7 @@ import 'package:flexgpa/features/hot_calc_retake/presentation/widgets/live_semes
 import 'package:flexgpa/features/hot_calc_retake/presentation/widgets/retake_priority_card.dart';
 import 'package:flexgpa/features/hot_calc_retake/presentation/widgets/term_course_card.dart';
 import 'package:flexgpa/features/onboarding/presentation/quick_university_setup_sheet.dart';
+import 'package:flexgpa/features/onboarding/presentation/splash_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +53,7 @@ Widget _buildApp(SharedPreferences prefs, AppDatabase db, {double scale = 1.0}) 
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       appDatabaseProvider.overrideWithValue(db),
+      splashDurationProvider.overrideWithValue(Duration.zero),
     ],
     child: Builder(
       builder: (BuildContext context) {
@@ -81,7 +83,7 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _goToCalcTab(WidgetTester tester) async {
-  await tester.tap(find.text('Cải thiện').last);
+  await tester.tap(find.text('Học phần').last);
   await tester.pumpAndSettle();
 }
 
@@ -98,10 +100,7 @@ void main() {
           body: (SharedPreferences prefs, AppDatabase db) async {
             await _goToCalcTab(tester);
 
-            expect(
-              find.text('Tính Điểm & Tối Ưu Học Phần'),
-              findsOneWidget,
-            );
+            expect(find.text('Học phần kỳ này'), findsOneWidget);
             expect(
               find.textContaining('Chưa chọn thang điểm trường'),
               findsOneWidget,
@@ -109,16 +108,13 @@ void main() {
             expect(find.textContaining('HUTECH'), findsNothing);
 
             // Ratio chips should NOT be pre-highlighted when defaultProcessWeight is null.
-            expect(find.text('✓ 50% - 50%'), findsNothing);
-            expect(find.text('✓ 40% - 60%'), findsNothing);
-            expect(find.text('✓ 30% - 70%'), findsNothing);
+            expect(find.text('✓ 50/50'), findsNothing);
+            expect(find.text('✓ 40/60'), findsNothing);
+            expect(find.text('✓ 30/70'), findsNothing);
 
             // Studio CTA should stay disabled until scale & scored course exist.
-            await _tapVisible(
-              tester,
-              find.text('✨ Tạo thẻ Flex kết quả kỳ này ngay'),
-            );
-            expect(find.text('Tính Điểm & Tối Ưu Học Phần'), findsOneWidget);
+            await _tapVisible(tester, find.text('✨ Tạo thẻ Flex kỳ này'));
+            expect(find.text('Học phần kỳ này'), findsOneWidget);
 
             // Tap unselected banner -> opens scale picker -> choose HUTECH.
             await _tapVisible(
@@ -134,11 +130,14 @@ void main() {
               PresetGradingScales.hutechId,
             );
             expect(find.textContaining('HUTECH (Điều 15)'), findsOneWidget);
-            expect(find.text('✓ 50% - 50%'), findsOneWidget);
+            expect(find.text('✓ 50/50'), findsOneWidget);
 
-            // Tap "Chi tiết" navigates to Tab 4.
+            // Tap "Chi tiết" navigates to Tab 4 Settings sub-tab.
             await _tapVisible(tester, find.text('Chi tiết'));
-            expect(find.text('Lịch Thi & Thang Điểm'), findsOneWidget);
+            expect(
+              find.text('Thang Điểm Quy Đổi Theo Trường'),
+              findsOneWidget,
+            );
           },
         );
       },
@@ -158,13 +157,13 @@ void main() {
           body: (SharedPreferences prefs, AppDatabase db) async {
             await _goToCalcTab(tester);
 
-            // Select 40% - 60% quick chip
-            await _tapVisible(tester, find.text('40% - 60%'));
+            // Select 40/60 quick chip
+            await _tapVisible(tester, find.text('40/60'));
             expect(
               prefs.getDouble(AppConstants.prefDefaultProcessWeight),
               closeTo(0.4, 1e-6),
             );
-            expect(find.text('✓ 40% - 60%'), findsOneWidget);
+            expect(find.text('✓ 40/60'), findsOneWidget);
 
             // Open custom weight dialog -> enter 35%
             await _tapVisible(tester, find.text('⚙️ Tùy chỉnh'));
@@ -181,9 +180,9 @@ void main() {
               prefs.getDouble(AppConstants.prefDefaultProcessWeight),
               closeTo(0.35, 1e-6),
             );
-            expect(find.text('✓ ⚙️ 35% - 65%'), findsOneWidget);
+            expect(find.text('✓ ⚙️ 35/65'), findsOneWidget);
 
-            // Add 1 course with score, then switch ratio to 30% - 70% and bulk-apply
+            // Add 1 course with score, then switch ratio to 30/70 and bulk-apply
             await _tapVisible(tester, find.text('Thêm môn đầu tiên'));
             expect(find.byType(AddEditCourseSheet), findsOneWidget);
             await tester.enterText(
@@ -202,7 +201,7 @@ void main() {
 
             expect(find.text('Tỷ lệ 35/65'), findsOneWidget);
 
-            await _tapVisible(tester, find.text('30% - 70%'));
+            await _tapVisible(tester, find.text('30/70'));
             await _tapVisible(tester, find.text('Áp dụng 30/70 cho cả 1 môn'));
 
             // Confirmation dialog appears because course already has entered scores
@@ -344,7 +343,7 @@ void main() {
 
             // Check live summary numbers: Term GPA = 3.79 (7 TC), New Cum = 3.20 (+0.05)
             await tester.scrollUntilVisible(
-              find.text('✨ Tạo thẻ Flex kết quả kỳ này ngay'),
+              find.text('✨ Tạo thẻ Flex kỳ này'),
               -300,
               scrollable: _calcScrollable(),
             );
@@ -354,13 +353,10 @@ void main() {
             // Tap Studio CTA -> hands off SemesterResultPayload
             await _tapVisible(
               tester,
-              find.text('✨ Tạo thẻ Flex kết quả kỳ này ngay'),
+              find.text('✨ Tạo thẻ Flex kỳ này'),
             );
 
-            expect(
-              find.text('Xưởng Chế Thẻ Điểm & Meme Viral'),
-              findsOneWidget,
-            );
+            expect(find.text('Flex Studio'), findsOneWidget);
             final ProviderContainer container = ProviderScope.containerOf(
               tester.element(find.byType(FlexGpaApp)),
             );
@@ -396,10 +392,11 @@ void main() {
             ).toJsonString(),
           },
           body: (SharedPreferences prefs, AppDatabase db) async {
-            // Jump from Tab 1 Mode Switcher straight to ?section=retake
-            await _tapVisible(tester, find.text('🔁 Cải thiện (D/D+)'));
+            // Switch to Tab 2 -> Retake sub-tab
+            await _goToCalcTab(tester);
+            await _tapVisible(tester, find.text('Cải thiện (D/D+)'));
             expect(
-              find.textContaining('Hãy nhập Số tín chỉ đã tích lũy'),
+              find.textContaining('Cần nhập Số TC đã tích lũy'),
               findsOneWidget,
             );
           },
@@ -421,13 +418,11 @@ void main() {
             existingDb: sharedDb,
             closeDbOnExit: false,
             body: (SharedPreferences prefs, AppDatabase db) async {
-              await _tapVisible(tester, find.text('🔁 Cải thiện (D/D+)'));
+              await _goToCalcTab(tester);
+              await _tapVisible(tester, find.text('Cải thiện (D/D+)'));
 
               // 1. Add Toán rời rạc (3 TC, 5.0 -> D+, target B+)
-              await _tapVisible(
-                tester,
-                find.text('Thêm môn điểm thấp (D / D+ / C)'),
-              );
+              await _tapVisible(tester, find.text('Thêm môn điểm thấp'));
 
               final Finder r1Fields = find.descendant(
                 of: find.byType(AddEditRetakeSheet),
@@ -560,11 +555,7 @@ void main() {
             closeDbOnExit: false,
             body: (SharedPreferences prefs, AppDatabase db) async {
               await _goToCalcTab(tester);
-              await tester.scrollUntilVisible(
-                find.text('Cấu trúc dữ liệu & Giải thuật'),
-                300,
-                scrollable: _calcScrollable(),
-              );
+              await _tapVisible(tester, find.text('Cải thiện (D/D+)'));
               expect(
                 find.text('Cấu trúc dữ liệu & Giải thuật'),
                 findsOneWidget,
@@ -602,17 +593,13 @@ void main() {
             await _goToCalcTab(tester);
             expect(tester.takeException(), isNull);
 
-            // Toggle Dark Mode and scroll entire screen
+            // Toggle Dark Mode and switch to Retake sub-tab
             await tester.tap(find.byType(ThemeTogglePill));
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
 
-            await tester.scrollUntilVisible(
-              find.text('Thêm môn điểm thấp (D / D+ / C)'),
-              250,
-              scrollable: _calcScrollable(),
-            );
-            await tester.pumpAndSettle();
+            await _tapVisible(tester, find.text('Cải thiện (D/D+)'));
+            expect(find.text('Thêm môn điểm thấp'), findsOneWidget);
             expect(tester.takeException(), isNull);
           },
         );

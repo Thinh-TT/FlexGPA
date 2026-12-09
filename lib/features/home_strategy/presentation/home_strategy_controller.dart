@@ -19,6 +19,8 @@ class HomeStrategyViewState {
   final GradingScale? activeScale;
   final GpaStrategyResult strategyResult;
 
+  bool get hasCustomizedProfile => settings.hasCustomizedProfile;
+
   double? get effectiveProcessWeight =>
       settings.defaultProcessWeight ?? activeScale?.defaultProcessWeight;
 

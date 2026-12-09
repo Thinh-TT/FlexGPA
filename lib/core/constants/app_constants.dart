@@ -14,9 +14,13 @@ abstract final class AppConstants {
   static const String prefRoundComponentToHalf = 'round_component_to_half';
   static const String prefDefaultProcessWeight = 'default_process_weight';
   static const String prefHasCompletedQuickSetup = 'has_completed_quick_setup';
+  static const String prefHasCustomizedProfile = 'has_customized_profile';
   static const String prefQuickProfileJson = 'quick_profile_json';
 
-  // Route paths for the 4-tab shell.
+  // Route paths for onboarding & the 4-tab shell.
+  static const String routeSplash = '/splash';
+  static const String routeWelcome = '/welcome';
+  static const String routeSchoolSetup = '/school-setup';
   static const String routeHome = '/home';
   static const String routeCalcRetake = '/calc-retake';
   static const String routeStudio = '/studio';

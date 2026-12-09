@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flexgpa/core/constants/app_constants.dart';
-import 'package:flexgpa/core/widgets/theme_toggle_pill.dart';
+import 'package:flexgpa/core/widgets/compact_screen_header.dart';
+import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_export_service.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_models.dart';
 import 'package:flexgpa/features/flex_studio/presentation/flex_studio_controller.dart';
@@ -12,7 +14,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tab 3: FlexGPA Studio v1 — Context-aware auto-fill, 3 card templates, 15 viral stickers & HD export.
+/// Tab 3: FlexGPA Studio — fit-viewport stage keeping card preview and editor dock
+/// simultaneously visible on modern phones, with safe scroll fallback on compact displays.
 class FlexStudioScreen extends ConsumerStatefulWidget {
   const FlexStudioScreen({super.key});
 
@@ -118,76 +121,109 @@ class _FlexStudioScreenState extends ConsumerState<FlexStudioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
     final StudioViewState viewState = ref.watch(flexStudioControllerProvider);
     final FlexStudioController controller =
         ref.read(flexStudioControllerProvider.notifier);
+    final bool keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return SafeArea(
       bottom: false,
-      child: SingleChildScrollView(
-        key: const PageStorageKey<String>('flex_studio_scroll'),
-        padding: const EdgeInsets.fromLTRB(
-          AppConstants.spaceMd,
-          AppConstants.spaceSm,
-          AppConstants.spaceMd,
-          AppConstants.spaceLg,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Top Bar: Title & Theme Switcher
-            Row(
+      child: LayoutBuilder(
+        builder: (BuildContext ctx, BoxConstraints constraints) {
+          final bool useFitLayout =
+              !keyboardVisible && constraints.maxHeight >= 600;
+
+          if (useFitLayout) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConstants.spaceMd,
+                    AppConstants.spaceSm,
+                    AppConstants.spaceMd,
+                    0,
+                  ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'FlexGPA Studio',
-                        style: theme.textTheme.headlineMedium,
+                      const CompactScreenHeader(
+                        title: 'Flex Studio',
+                        helpTopic: HelpTopic.flexStudio,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Xưởng Chế Thẻ Điểm & Meme Viral',
-                        style: theme.textTheme.bodySmall,
+                      const SizedBox(height: 8),
+                      StudioTopToolbar(
+                        viewState: viewState,
+                        controller: controller,
+                        onTapSelectScale: _openScalePicker,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: AppConstants.spaceSm),
-                const ThemeTogglePill(),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppConstants.spaceMd,
+                      vertical: 10,
+                    ),
+                    child: StudioCanvasStage(
+                      boundaryKey: _boundaryKey,
+                      viewState: viewState,
+                      controller: controller,
+                      fitAvailableHeight: true,
+                    ),
+                  ),
+                ),
+                StudioEditorDock(
+                  key: _dockKey,
+                  viewState: viewState,
+                  controller: controller,
+                  onDownload: _handleDownload,
+                  onShare: _handleShare,
+                ),
+              ],
+            );
+          }
+
+          return SingleChildScrollView(
+            key: const PageStorageKey<String>('flex_studio_scroll'),
+            padding: const EdgeInsets.fromLTRB(
+              AppConstants.spaceMd,
+              AppConstants.spaceSm,
+              AppConstants.spaceMd,
+              AppConstants.spaceLg,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const CompactScreenHeader(
+                  title: 'Flex Studio',
+                  helpTopic: HelpTopic.flexStudio,
+                ),
+                const SizedBox(height: 8),
+                StudioTopToolbar(
+                  viewState: viewState,
+                  controller: controller,
+                  onTapSelectScale: _openScalePicker,
+                ),
+                const SizedBox(height: 12),
+                StudioCanvasStage(
+                  boundaryKey: _boundaryKey,
+                  viewState: viewState,
+                  controller: controller,
+                ),
+                const SizedBox(height: 12),
+                StudioEditorDock(
+                  key: _dockKey,
+                  viewState: viewState,
+                  controller: controller,
+                  onDownload: _handleDownload,
+                  onShare: _handleShare,
+                ),
               ],
             ),
-            const SizedBox(height: 10),
-
-            // Top Studio Toolbar (Ratio, Privacy, Source, Scale Reminder)
-            StudioTopToolbar(
-              viewState: viewState,
-              controller: controller,
-              onTapSelectScale: _openScalePicker,
-              onTapSelectPalette: () => _dockKey.currentState?.switchToTab(1),
-            ),
-            const SizedBox(height: 12),
-
-            // Center Interactive Canvas Stage
-            StudioCanvasStage(
-              boundaryKey: _boundaryKey,
-              viewState: viewState,
-              controller: controller,
-            ),
-            const SizedBox(height: 14),
-
-            // Bottom Studio Editor Dock
-            StudioEditorDock(
-              key: _dockKey,
-              viewState: viewState,
-              controller: controller,
-              onDownload: _handleDownload,
-              onShare: _handleShare,
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
