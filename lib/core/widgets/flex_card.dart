@@ -4,7 +4,7 @@ import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Rounded 24px surface card adapting cleanly between Light and Cyber Dark modes.
+/// Matte Editorial Paper surface card with 1px hairline border and whisper elevation.
 class FlexCard extends StatelessWidget {
   const FlexCard({
     super.key,
@@ -34,7 +34,6 @@ class FlexCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FlexThemeExtension flex = context.flexTheme;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final BorderRadius radius = BorderRadius.circular(borderRadius);
 
     final BoxDecoration decoration = BoxDecoration(
@@ -45,11 +44,9 @@ class FlexCard extends StatelessWidget {
       boxShadow: [
         BoxShadow(
           color: flex.cardShadowColor,
-          blurRadius: isDark ? 20 : 16,
-          offset: Offset(0, isDark ? 8 : 6),
+          blurRadius: 3,
+          offset: const Offset(0, 1),
         ),
-        if (showNeonGlow)
-          BoxShadow(color: flex.neonGlowColor, blurRadius: 20, spreadRadius: 0),
       ],
     );
 

@@ -574,12 +574,9 @@ class _SubTabSwitcher extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final FlexThemeExtension flex = context.flexTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(4),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: flex.subtleSurface,
-        borderRadius: BorderRadius.circular(AppConstants.radiusFull),
-        border: Border.all(color: flex.cardBorder),
+        border: Border(bottom: BorderSide(color: flex.cardBorder, width: 1)),
       ),
       child: Row(
         children: [
@@ -595,7 +592,6 @@ class _SubTabSwitcher extends StatelessWidget {
               },
             ),
           ),
-          const SizedBox(width: 4),
           Expanded(
             child: _SubTabPill(
               icon: Icons.autorenew_rounded,
@@ -637,13 +633,15 @@ class _SubTabPill extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppConstants.radiusFull),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? scheme.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppConstants.radiusFull),
+            border: Border(
+              bottom: BorderSide(
+                color: selected ? scheme.primary : Colors.transparent,
+                width: 2,
+              ),
+            ),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -653,17 +651,17 @@ class _SubTabPill extends StatelessWidget {
                 Icon(
                   icon,
                   size: 16,
-                  color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 5),
                 Text(
                   label,
                   maxLines: 1,
-                  style: theme.textTheme.labelMedium?.copyWith(
+                  style: theme.textTheme.labelLarge?.copyWith(
                     color: selected
-                        ? scheme.onPrimary
+                        ? scheme.onSurface
                         : scheme.onSurfaceVariant,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     letterSpacing: 0.1,
                   ),
                 ),

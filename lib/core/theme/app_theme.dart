@@ -4,21 +4,21 @@ import 'package:flexgpa/core/theme/app_typography.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Builds Light (Fresh Gen-Z Academic) and Dark (Cyber Neon Academic) themes.
+/// Builds Editorial Paper & Campus Notebook Light (default) and Dark themes.
 abstract final class AppTheme {
   static ThemeData get light {
     const ColorScheme colorScheme = ColorScheme(
       brightness: Brightness.light,
       primary: AppColors.lightPrimary,
-      onPrimary: Colors.white,
+      onPrimary: AppColors.lightOnPrimary,
       primaryContainer: AppColors.lightPrimaryContainer,
       onPrimaryContainer: AppColors.lightOnPrimaryContainer,
       secondary: AppColors.lightSecondary,
-      onSecondary: Colors.white,
+      onSecondary: AppColors.lightOnSecondary,
       secondaryContainer: AppColors.lightSecondaryContainer,
       onSecondaryContainer: AppColors.lightOnSecondaryContainer,
       tertiary: AppColors.lightTertiary,
-      onTertiary: Colors.white,
+      onTertiary: AppColors.lightOnTertiary,
       tertiaryContainer: AppColors.lightTertiaryContainer,
       onTertiaryContainer: AppColors.lightOnTertiaryContainer,
       error: AppColors.lightError,
@@ -27,16 +27,16 @@ abstract final class AppTheme {
       onErrorContainer: AppColors.lightOnErrorContainer,
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightOnSurface,
-      surfaceContainerLowest: Colors.white,
+      surfaceContainerLowest: AppColors.lightCard,
       surfaceContainerLow: AppColors.lightCard,
       surfaceContainer: AppColors.lightSubtleSurface,
-      surfaceContainerHigh: Color(0xFFE2E8F0),
-      surfaceContainerHighest: Color(0xFFCBD5E1),
+      surfaceContainerHigh: Color(0xFFE6E0D5),
+      surfaceContainerHighest: Color(0xFFD9D1C3),
       onSurfaceVariant: AppColors.lightOnSurfaceVariant,
       outline: AppColors.lightOutline,
       outlineVariant: AppColors.lightOutlineVariant,
-      shadow: Color(0x140F172A),
-      scrim: Color(0x660F172A),
+      shadow: Color(0x141C1A17),
+      scrim: Color(0x661C1A17),
       inverseSurface: AppColors.lightOnSurface,
       onInverseSurface: AppColors.lightBackground,
       inversePrimary: AppColors.darkPrimary,
@@ -69,6 +69,22 @@ abstract final class AppTheme {
         thickness: 1,
         space: 1,
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: AppColors.lightBorderStrong),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+          ),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.lightSubtleSurface,
@@ -96,14 +112,16 @@ abstract final class AppTheme {
         backgroundColor: AppColors.lightCard,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.lightOnSurface,
-        contentTextStyle: AppTypography.bodyMd.copyWith(color: Colors.white),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        contentTextStyle: AppTypography.bodyMd.copyWith(
+          color: AppColors.lightBackground,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       extensions: const <ThemeExtension<dynamic>>[FlexThemeExtension.light],
     );
@@ -139,10 +157,10 @@ abstract final class AppTheme {
       outline: AppColors.darkOutline,
       outlineVariant: AppColors.darkOutlineVariant,
       shadow: Colors.black,
-      scrim: Color(0x99060E20),
+      scrim: Color(0x990E0D0B),
       inverseSurface: AppColors.darkOnSurface,
-      onInverseSurface: Color(0xFF283044),
-      inversePrimary: Color(0xFF6D3BD7),
+      onInverseSurface: AppColors.darkBackground,
+      inversePrimary: AppColors.lightPrimary,
     );
 
     final TextTheme textTheme = AppTypography.buildTextTheme(
@@ -172,6 +190,22 @@ abstract final class AppTheme {
         thickness: 1,
         space: 1,
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: AppColors.darkBorderStrong),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
+          ),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkSurfaceContainer,
@@ -199,7 +233,7 @@ abstract final class AppTheme {
         backgroundColor: AppColors.darkSurfaceLow,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -208,7 +242,7 @@ abstract final class AppTheme {
         contentTextStyle: AppTypography.bodyMd.copyWith(
           color: AppColors.darkOnSurface,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       extensions: const <ThemeExtension<dynamic>>[FlexThemeExtension.dark],
     );

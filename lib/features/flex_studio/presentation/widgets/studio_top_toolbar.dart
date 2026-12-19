@@ -1,4 +1,5 @@
 import 'package:flexgpa/core/constants/app_constants.dart';
+import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_models.dart';
 import 'package:flexgpa/features/flex_studio/presentation/flex_studio_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,10 +22,9 @@ class StudioTopToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
-    final Color pillBg = isDark ? scheme.surfaceContainerHigh : Colors.white;
-    final Color pillBorder =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final FlexThemeExtension flex = context.flexTheme;
+    final Color pillBg = flex.cardSurface;
+    final Color pillBorder = flex.cardBorder;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -34,7 +34,7 @@ class StudioTopToolbar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(2.5),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+              color: flex.subtleSurface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: pillBorder, width: 1),
             ),
@@ -45,12 +45,14 @@ class StudioTopToolbar extends StatelessWidget {
                   ratio: StudioAspectRatio.story9_16,
                   isSelected:
                       viewState.aspectRatio == StudioAspectRatio.story9_16,
+                  scheme: scheme,
                 ),
                 const SizedBox(width: 2),
                 _buildRatioChip(
                   ratio: StudioAspectRatio.post1_1,
                   isSelected:
                       viewState.aspectRatio == StudioAspectRatio.post1_1,
+                  scheme: scheme,
                 ),
               ],
             ),
@@ -112,8 +114,8 @@ class StudioTopToolbar extends StatelessWidget {
                         : Icons.visibility_rounded,
                     size: 14,
                     color: viewState.hideCumulative
-                        ? const Color(0xFFEF4444)
-                        : const Color(0xFF10B981),
+                        ? flex.gradeDangerColor
+                        : flex.gradeSafeColor,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -123,7 +125,7 @@ class StudioTopToolbar extends StatelessWidget {
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                       color: viewState.hideCumulative
-                          ? const Color(0xFFEF4444)
+                          ? flex.gradeDangerColor
                           : scheme.onSurface,
                     ),
                   ),
@@ -144,29 +146,29 @@ class StudioTopToolbar extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
+                  color: flex.gradeWarningBg,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0xFFF59E0B),
+                    color: flex.gradeWarningColor.withValues(alpha: 0.4),
                     width: 1,
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.school_outlined,
                       size: 13,
-                      color: Color(0xFFB45309),
+                      color: flex.gradeWarningColor,
                     ),
-                    SizedBox(width: 4),
+                    const SizedBox(width: 4),
                     Text(
                       'Chọn trường',
                       style: TextStyle(
                         fontFamily: AppConstants.fontFamily,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFFB45309),
+                        color: flex.gradeWarningColor,
                       ),
                     ),
                   ],
@@ -215,13 +217,14 @@ class StudioTopToolbar extends StatelessWidget {
   Widget _buildRatioChip({
     required StudioAspectRatio ratio,
     required bool isSelected,
+    required ColorScheme scheme,
   }) {
     return GestureDetector(
       onTap: () => controller.setAspectRatio(ratio),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF4F46E5) : Colors.transparent,
+          color: isSelected ? scheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -230,7 +233,7 @@ class StudioTopToolbar extends StatelessWidget {
             Icon(
               ratio.icon,
               size: 12,
-              color: isSelected ? Colors.white : Colors.grey.shade600,
+              color: isSelected ? scheme.onPrimary : scheme.onSurfaceVariant,
             ),
             const SizedBox(width: 3),
             Text(
@@ -239,7 +242,7 @@ class StudioTopToolbar extends StatelessWidget {
                 fontFamily: AppConstants.fontFamily,
                 fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? Colors.white : Colors.grey.shade700,
+                color: isSelected ? scheme.onPrimary : scheme.onSurfaceVariant,
               ),
             ),
           ],

@@ -176,19 +176,11 @@ class _FlexBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final FlexThemeExtension flex = context.flexTheme;
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: flex.navBarBackground,
         border: Border(top: BorderSide(color: flex.cardBorder, width: 1)),
-        boxShadow: [
-          BoxShadow(
-            color: isDark ? const Color(0x66000000) : const Color(0x0D0F172A),
-            blurRadius: 14,
-            offset: const Offset(0, -4),
-          ),
-        ],
       ),
       child: SafeArea(
         top: false,
@@ -209,82 +201,92 @@ class _FlexBottomNavBar extends StatelessWidget {
                   label: tab.showHotBadge ? '${tab.label} HOT' : tab.label,
                   child: InkWell(
                     onTap: () => onSelect(index),
-                    borderRadius: BorderRadius.circular(14),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 6,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Icon(
-                                selected ? tab.activeIcon : tab.icon,
-                                size: 23,
-                                color: foreground,
-                              ),
-                              if (tab.showHotBadge)
-                                Positioned(
-                                  top: -6,
-                                  right: -20,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
-                                      vertical: 1.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      gradient: flex.hotBadgeGradient,
-                                      borderRadius: BorderRadius.circular(
-                                        AppConstants.radiusFull,
-                                      ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x33F43F5E),
-                                          blurRadius: 6,
-                                          offset: Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Text(
-                                      'HOT',
-                                      style: TextStyle(
-                                        fontFamily: AppConstants.fontFamily,
-                                        fontSize: 8,
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
-                                        letterSpacing: 0.4,
-                                        height: 1.0,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                tab.label,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontFamily: AppConstants.fontFamily,
-                                  fontSize: 11,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: foreground,
-                                  height: 1.1,
-                                ),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (selected)
+                          Positioned(
+                            top: 0,
+                            child: Container(
+                              width: 24,
+                              height: 2,
+                              decoration: BoxDecoration(
+                                color: scheme.primary,
+                                borderRadius: BorderRadius.circular(2),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 6,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Icon(
+                                    selected ? tab.activeIcon : tab.icon,
+                                    size: 22,
+                                    color: foreground,
+                                  ),
+                                  if (tab.showHotBadge)
+                                    Positioned(
+                                      top: -5,
+                                      right: -20,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                          vertical: 1.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: flex.actionColor,
+                                          borderRadius: BorderRadius.circular(
+                                            AppConstants.radiusFull,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'HOT',
+                                          style: TextStyle(
+                                            fontFamily: AppConstants.fontFamily,
+                                            fontSize: 8,
+                                            fontWeight: FontWeight.w800,
+                                            color: flex.onActionColor,
+                                            letterSpacing: 0.4,
+                                            height: 1.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    tab.label,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontFamily: AppConstants.fontFamily,
+                                      fontSize: 11,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: foreground,
+                                      height: 1.1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

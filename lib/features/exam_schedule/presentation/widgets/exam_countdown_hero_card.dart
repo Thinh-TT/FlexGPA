@@ -132,37 +132,46 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.12),
-                  borderRadius:
-                      BorderRadius.circular(AppConstants.radiusFull),
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.25),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: Colors.amber,
-                        shape: BoxShape.circle,
-                      ),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderRadius:
+                        BorderRadius.circular(AppConstants.radiusFull),
+                    border: Border.all(
+                      color: scheme.primary.withValues(alpha: 0.25),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'MÔN THI GẦN NHẤT',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: scheme.primary,
-                        letterSpacing: 0.5,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: Colors.amber,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'MÔN THI GẦN NHẤT',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.primary,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               IconButton(
@@ -284,12 +293,12 @@ class _ExamCountdownHeroCardState extends ConsumerState<ExamCountdownHeroCard> {
               ),
               _InfoPill(
                 icon: Icons.location_on_outlined,
-                iconColor: const Color(0xFF0EA5E9),
+                iconColor: scheme.primary,
                 label: earliest.room,
               ),
               _InfoPill(
                 icon: Icons.assignment_outlined,
-                iconColor: Colors.amber,
+                iconColor: flex.gradeWarningColor,
                 label: earliest.weightLabel.isNotEmpty
                     ? earliest.weightLabel
                     : earliest.examType,

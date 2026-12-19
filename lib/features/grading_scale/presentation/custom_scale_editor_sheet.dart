@@ -583,11 +583,11 @@ class _EditableTierCard extends StatelessWidget {
 
     Color letterColor;
     if (tier.status == GradePassStatus.pass) {
-      letterColor = const Color(0xFF10B981);
+      letterColor = flex.gradeSafeColor;
     } else if (tier.status == GradePassStatus.conditionalPass) {
-      letterColor = Colors.amber[800]!;
+      letterColor = flex.gradeWarningColor;
     } else {
-      letterColor = const Color(0xFFE11D48);
+      letterColor = flex.gradeDangerColor;
     }
 
     return Container(

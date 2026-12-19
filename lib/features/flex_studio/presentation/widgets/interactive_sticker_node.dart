@@ -1,4 +1,5 @@
 import 'package:flexgpa/core/constants/app_constants.dart';
+import 'package:flexgpa/core/theme/app_colors.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_models.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_sticker_catalog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,17 +92,11 @@ class _InteractiveStickerNodeState extends State<InteractiveStickerNode> {
                       : EdgeInsets.zero,
                   decoration: widget.isSelected
                       ? BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: const Color(0xFF6366F1),
+                            color: AppColors.lightPrimary,
                             width: 1.8,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.25),
-                              blurRadius: 10,
-                            ),
-                          ],
                         )
                       : null,
                   child: _buildStickerVisual(s),
@@ -118,15 +113,9 @@ class _InteractiveStickerNodeState extends State<InteractiveStickerNode> {
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444),
+                          color: AppColors.lightError,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 2),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 4,
-                            ),
-                          ],
                         ),
                         child: const Icon(
                           Icons.close_rounded,
@@ -150,18 +139,18 @@ class _InteractiveStickerNodeState extends State<InteractiveStickerNode> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: s.isDarkBadge ? const Color(0xFF0F172A) : Colors.white,
+          color: s.isDarkBadge ? AppColors.darkSurfaceLow : AppColors.lightCard,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: s.isDarkBadge
-                ? const Color(0xFF334155)
-                : const Color(0xFFE2E8F0),
+                ? AppColors.darkOutlineVariant
+                : AppColors.lightBorder,
             width: 1,
           ),
           boxShadow: const [
             BoxShadow(
-              color: Colors.black26,
-              blurRadius: 8,
+              color: Colors.black12,
+              blurRadius: 6,
               offset: Offset(0, 2),
             ),
           ],
@@ -177,7 +166,9 @@ class _InteractiveStickerNodeState extends State<InteractiveStickerNode> {
                 fontFamily: AppConstants.fontFamily,
                 fontSize: 11.5,
                 fontWeight: FontWeight.w800,
-                color: s.isDarkBadge ? Colors.white : const Color(0xFF1E1B4B),
+                color: s.isDarkBadge
+                    ? AppColors.darkOnSurface
+                    : AppColors.lightOnSurface,
               ),
             ),
           ],

@@ -1,55 +1,61 @@
 import 'package:flexgpa/core/constants/app_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Typography hierarchy using bundled offline Plus Jakarta Sans font weights.
+/// Typography hierarchy pairing bundled Newsreader (editorial display),
+/// Plus Jakarta Sans (UI & Vietnamese body), and JetBrains Mono (deltas & receipts).
 abstract final class AppTypography {
   static const String _family = AppConstants.fontFamily;
+  static const String _displayFamily = AppConstants.displayFontFamily;
+  static const String _monoFamily = AppConstants.monoFontFamily;
 
   static const TextStyle displayHero = TextStyle(
-    fontFamily: _family,
-    fontSize: 48,
-    fontWeight: FontWeight.w800,
-    height: 54 / 48,
-    letterSpacing: -1.44,
+    fontFamily: _displayFamily,
+    fontSize: 50,
+    fontWeight: FontWeight.w500,
+    height: 52 / 50,
+    letterSpacing: -1.25,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   static const TextStyle displayHeroMobile = TextStyle(
-    fontFamily: _family,
-    fontSize: 36,
-    fontWeight: FontWeight.w800,
-    height: 42 / 36,
-    letterSpacing: -1.08,
+    fontFamily: _displayFamily,
+    fontSize: 40,
+    fontWeight: FontWeight.w500,
+    height: 44 / 40,
+    letterSpacing: -1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   static const TextStyle headlineLg = TextStyle(
-    fontFamily: _family,
-    fontSize: 32,
-    fontWeight: FontWeight.w700,
-    height: 38 / 32,
-    letterSpacing: -0.64,
+    fontFamily: _displayFamily,
+    fontSize: 30,
+    fontWeight: FontWeight.w600,
+    height: 36 / 30,
+    letterSpacing: -0.6,
   );
 
   static const TextStyle headlineLgMobile = TextStyle(
-    fontFamily: _family,
+    fontFamily: _displayFamily,
     fontSize: 26,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 32 / 26,
-    letterSpacing: -0.52,
+    letterSpacing: -0.45,
   );
 
   static const TextStyle headlineMd = TextStyle(
-    fontFamily: _family,
+    fontFamily: _displayFamily,
     fontSize: 22,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 28 / 22,
-    letterSpacing: -0.33,
+    letterSpacing: -0.3,
   );
 
   static const TextStyle headlineSm = TextStyle(
-    fontFamily: _family,
-    fontSize: 18,
+    fontFamily: _displayFamily,
+    fontSize: 19,
     fontWeight: FontWeight.w600,
-    height: 24 / 18,
+    height: 24 / 19,
+    letterSpacing: -0.2,
   );
 
   static const TextStyle titleMd = TextStyle(
@@ -61,9 +67,9 @@ abstract final class AppTypography {
 
   static const TextStyle bodyLg = TextStyle(
     fontFamily: _family,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.w400,
-    height: 24 / 16,
+    height: 23 / 15,
   );
 
   static const TextStyle bodyMd = TextStyle(
@@ -75,9 +81,9 @@ abstract final class AppTypography {
 
   static const TextStyle bodySm = TextStyle(
     fontFamily: _family,
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: FontWeight.w400,
-    height: 16 / 12,
+    height: 17 / 12.5,
   );
 
   static const TextStyle labelLg = TextStyle(
@@ -85,7 +91,7 @@ abstract final class AppTypography {
     fontSize: 13,
     fontWeight: FontWeight.w700,
     height: 16 / 13,
-    letterSpacing: 0.52,
+    letterSpacing: 0.35,
   );
 
   static const TextStyle labelMd = TextStyle(
@@ -93,15 +99,31 @@ abstract final class AppTypography {
     fontSize: 11,
     fontWeight: FontWeight.w700,
     height: 14 / 11,
-    letterSpacing: 0.66,
+    letterSpacing: 0.6,
   );
 
   static const TextStyle statNumeric = TextStyle(
-    fontFamily: _family,
+    fontFamily: _displayFamily,
     fontSize: 28,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w600,
     height: 32 / 28,
-    letterSpacing: -0.56,
+    letterSpacing: -0.5,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle mono = TextStyle(
+    fontFamily: _monoFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 18 / 12,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle monoBold = TextStyle(
+    fontFamily: _monoFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    height: 18 / 12,
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
@@ -125,8 +147,8 @@ abstract final class AppTypography {
       labelLarge: labelLg.copyWith(color: onSurface),
       labelMedium: labelMd.copyWith(color: onSurfaceVariant),
       labelSmall: labelMd.copyWith(
-        fontSize: 10,
-        height: 12 / 10,
+        fontSize: 10.5,
+        height: 13 / 10.5,
         color: onSurfaceVariant,
       ),
     );

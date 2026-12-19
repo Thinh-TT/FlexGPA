@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flexgpa/core/constants/app_constants.dart';
+import 'package:flexgpa/core/theme/app_typography.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -460,7 +461,7 @@ Future<void> showScreenHelpSheet(
           AppConstants.spaceMd,
           AppConstants.spaceSm,
           AppConstants.spaceMd,
-          AppConstants.spaceLg,
+          AppConstants.spaceMd,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -470,7 +471,7 @@ Future<void> showScreenHelpSheet(
               child: Container(
                 width: 40,
                 height: 4,
-                margin: const EdgeInsets.only(bottom: 14),
+                margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
                   color: scheme.outlineVariant,
                   borderRadius: BorderRadius.circular(AppConstants.radiusFull),
@@ -507,8 +508,9 @@ Future<void> showScreenHelpSheet(
                       ),
                       Text(
                         content.title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                        style: AppTypography.headlineSm.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
                         ),
                       ),
                     ],
@@ -521,15 +523,15 @@ Future<void> showScreenHelpSheet(
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Text(
               content.summary,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
-                height: 1.4,
+                height: 1.35,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             for (int i = 0; i < content.steps.length; i++) ...[
               _HelpStepTile(
                 stepNumber: i + 1,
@@ -537,11 +539,11 @@ Future<void> showScreenHelpSheet(
                 scheme: scheme,
                 flex: flex,
               ),
-              if (i < content.steps.length - 1) const SizedBox(height: 8),
+              if (i < content.steps.length - 1) const SizedBox(height: 6),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: scheme.primaryContainer.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
@@ -571,7 +573,7 @@ Future<void> showScreenHelpSheet(
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             FilledButton(
               onPressed: () => Navigator.of(sheetContext).pop(),
               child: const Text('Đã hiểu'),
@@ -601,7 +603,7 @@ class _HelpStepTile extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: flex.subtleSurface,
         borderRadius: BorderRadius.circular(AppConstants.radiusDefault),

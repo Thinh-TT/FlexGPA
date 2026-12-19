@@ -1,9 +1,10 @@
+import 'package:flexgpa/core/theme/app_typography.dart';
 import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
 import 'package:flexgpa/core/widgets/theme_toggle_pill.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Unified single-line screen header shared across tabs:
-/// `[leading? + concise title]` on the left, `[trailingAction? + Theme icon + (?) Help]` on the right.
+/// `[leading? + Newsreader serif title]` on the left, `[trailingAction? + Theme icon + (?) Help]` on the right.
 class CompactScreenHeader extends StatelessWidget {
   const CompactScreenHeader({
     super.key,
@@ -22,7 +23,7 @@ class CompactScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = Theme.of(context).colorScheme;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -34,9 +35,9 @@ class CompactScreenHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: titleColor,
+            style: AppTypography.headlineMd.copyWith(
+              fontWeight: FontWeight.w600,
+              color: titleColor ?? scheme.onSurface,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -59,7 +59,7 @@ class ThemeTogglePill extends ConsumerWidget {
                 child: Icon(
                   isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
                   size: 18,
-                  color: isDark ? const Color(0xFFFBBF24) : scheme.primary,
+                  color: isDark ? flex.actionColor : scheme.primary,
                 ),
               ),
             ),
