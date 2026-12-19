@@ -16,7 +16,6 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final FlexThemeExtension flex = context.flexTheme;
 
     return Scaffold(
       body: SafeArea(
@@ -42,33 +41,28 @@ class WelcomeScreen extends StatelessWidget {
                       children: [
                         const SizedBox(height: 12),
                         Container(
-                          width: 60,
-                          height: 60,
+                          width: 52,
+                          height: 52,
                           decoration: BoxDecoration(
-                            gradient: flex.ctaGradient,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: flex.neonGlowColor,
-                                blurRadius: 18,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
+                            color: scheme.primary,
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.school_rounded,
-                            size: 32,
-                            color: Colors.white,
+                          child: Text(
+                            'FG',
+                            style: AppTypography.headlineMd.copyWith(
+                              color: scheme.onPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
                         Text(
                           'Làm chủ GPA\ntrong 10 giây',
-                          style: AppTypography.headlineLgMobile.copyWith(
+                          style: AppTypography.headlineLg.copyWith(
                             color: scheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                            height: 1.15,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -178,14 +172,15 @@ class _WelcomeFeatureTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              color: flex.subtleSurface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: flex.cardBorder),
             ),
             alignment: Alignment.center,
-            child: Icon(icon, size: 20, color: scheme.primary),
+            child: Icon(icon, size: 19, color: scheme.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

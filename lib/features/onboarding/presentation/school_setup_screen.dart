@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flexgpa/core/constants/app_constants.dart';
+import 'package:flexgpa/core/theme/app_typography.dart';
 import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/core/widgets/primary_gradient_button.dart';
 import 'package:flexgpa/core/widgets/screen_help_sheet.dart';
@@ -99,8 +100,9 @@ class _SchoolSetupScreenState extends ConsumerState<SchoolSetupScreen> {
                   Expanded(
                     child: Text(
                       'Chọn trường của bạn',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                      style: AppTypography.headlineMd.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
                       ),
                     ),
                   ),

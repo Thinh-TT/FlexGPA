@@ -91,11 +91,11 @@ class TargetSimulatorCard extends StatelessWidget {
           const SizedBox(height: AppConstants.spaceSm),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: scheme.secondary,
-              inactiveTrackColor: flex.subtleSurface,
-              thumbColor: scheme.secondary,
-              overlayColor: scheme.secondary.withValues(alpha: 0.16),
-              trackHeight: 6,
+              activeTrackColor: scheme.primary,
+              inactiveTrackColor: flex.gaugeTrack,
+              thumbColor: scheme.primary,
+              overlayColor: scheme.primary.withValues(alpha: 0.14),
+              trackHeight: 5,
             ),
             child: Slider(
               value: targetGpa,
@@ -244,7 +244,7 @@ class _MissionCalloutBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: flex.heroGradient,
+        color: flex.subtleSurface,
         borderRadius: BorderRadius.circular(AppConstants.radiusDefault),
         border: Border.all(
           color: feasibility == StrategyFeasibility.impossible
@@ -329,7 +329,7 @@ class _MissionCalloutBox extends StatelessWidget {
                   result.requiredTermGpa.toStringAsFixed(2),
                   style: AppTypography.statNumeric.copyWith(
                     color: scheme.primary,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

@@ -29,29 +29,29 @@ class GradeBadge extends StatelessWidget {
       GradeBadgeTone.safe => (
         flex.gradeSafeColor,
         flex.gradeSafeBg,
-        flex.gradeSafeColor.withValues(alpha: 0.28),
+        flex.gradeSafeColor.withValues(alpha: 0.25),
       ),
       GradeBadgeTone.warning => (
         flex.gradeWarningColor,
         flex.gradeWarningBg,
-        flex.gradeWarningColor.withValues(alpha: 0.30),
+        flex.gradeWarningColor.withValues(alpha: 0.25),
       ),
       GradeBadgeTone.danger => (
         flex.gradeDangerColor,
         flex.gradeDangerBg,
-        flex.gradeDangerColor.withValues(alpha: 0.30),
+        flex.gradeDangerColor.withValues(alpha: 0.25),
       ),
       GradeBadgeTone.neutral => (
-        scheme.primary,
-        scheme.primaryContainer.withValues(alpha: 0.45),
-        scheme.primary.withValues(alpha: 0.25),
+        scheme.onPrimaryContainer,
+        scheme.primaryContainer,
+        scheme.primary.withValues(alpha: 0.22),
       ),
     };
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 12,
-        vertical: compact ? 4 : 6,
+        horizontal: compact ? 8 : 11,
+        vertical: compact ? 3.5 : 5,
       ),
       decoration: BoxDecoration(
         color: bgColor,
@@ -71,11 +71,16 @@ class GradeBadge extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: AppConstants.fontFamily,
+                fontFamily: compact
+                    ? AppConstants.monoFontFamily
+                    : AppConstants.fontFamily,
                 fontSize: compact ? 11 : 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: textColor,
                 height: 1.2,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
           ),

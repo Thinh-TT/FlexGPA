@@ -5,8 +5,10 @@ abstract final class AppConstants {
   static const String studioTagline = 'Tính & Flex GPA chuẩn tín chỉ';
   static const String studioBarcodeValue = 'FLEXGPA-4.0';
 
-  /// Bundled offline font family name mapped in pubspec.yaml.
+  /// Bundled offline font family names mapped in pubspec.yaml.
   static const String fontFamily = 'PlusJakartaSans';
+  static const String displayFontFamily = 'Newsreader';
+  static const String monoFontFamily = 'JetBrainsMono';
 
   // SharedPreferences keys (aligned with T02 AppSettingsRepository).
   static const String prefThemeMode = 'theme_mode';
@@ -55,8 +57,8 @@ abstract final class AppConstants {
   static const double spaceXl = 32.0;
 
   static const double radiusSm = 8.0;
-  static const double radiusDefault = 16.0;
-  static const double radiusCard = 24.0;
-  static const double radiusLg = 32.0;
+  static const double radiusDefault = 12.0;
+  static const double radiusCard = 18.0;
+  static const double radiusLg = 24.0;
   static const double radiusFull = 9999.0;
 }

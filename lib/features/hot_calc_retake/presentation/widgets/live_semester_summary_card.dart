@@ -31,7 +31,6 @@ class LiveSemesterSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final FlexThemeExtension flex = context.flexTheme;
 
     final int scoredCredits = semesterResult?.scoredCredits ?? 0;
     final int registeredCredits = semesterResult?.totalRegisteredCredits ?? 0;
@@ -61,8 +60,6 @@ class LiveSemesterSummaryCard extends StatelessWidget {
         : '$scoredCredits TC';
 
     return FlexCard(
-      gradient: flex.heroGradient,
-      showNeonGlow: true,
       padding: const EdgeInsets.all(AppConstants.spaceMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,6 +130,7 @@ class LiveSemesterSummaryCard extends StatelessWidget {
           PrimaryGradientButton(
             label: '✨ Tạo thẻ Flex kỳ này',
             trailingIcon: Icons.arrow_forward_rounded,
+            useActionAccent: true,
             onPressed: hasScoredCourses ? onTapFlexNow : null,
           ),
         ],

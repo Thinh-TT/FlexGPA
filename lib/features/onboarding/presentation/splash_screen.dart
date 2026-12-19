@@ -85,10 +85,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final FlexThemeExtension flex = context.flexTheme;
 
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(gradient: flex.heroGradient),
+      body: ColoredBox(
+        color: scheme.surface,
         child: SafeArea(
           child: Center(
             child: FadeTransition(
@@ -99,32 +97,31 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 76,
-                      height: 76,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
-                        gradient: flex.ctaGradient,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: flex.neonGlowColor,
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
+                        color: scheme.primary,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: flex.borderStrong.withValues(alpha: 0.4),
+                        ),
                       ),
                       alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.school_rounded,
-                        size: 40,
-                        color: Colors.white,
+                      child: Text(
+                        'FG',
+                        style: AppTypography.headlineMd.copyWith(
+                          color: scheme.onPrimary,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 18),
                     Text(
                       AppConstants.appName,
-                      style: AppTypography.headlineLgMobile.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w800,
+                      style: AppTypography.headlineLg.copyWith(
+                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 6),

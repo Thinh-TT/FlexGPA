@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flexgpa/core/constants/app_constants.dart';
+import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_models.dart';
 import 'package:flexgpa/features/flex_studio/domain/studio_sticker_catalog.dart';
 import 'package:flexgpa/features/flex_studio/presentation/flex_studio_controller.dart';
@@ -78,21 +79,15 @@ class StudioEditorDockState extends State<StudioEditorDock> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
+    final FlexThemeExtension flex = context.flexTheme;
 
     final PlacedSticker? activeSticker = widget.viewState.selectedSticker;
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerHigh : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        color: flex.cardSurface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: flex.cardBorder, width: 1)),
       ),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       child: Column(
@@ -100,17 +95,17 @@ class StudioEditorDockState extends State<StudioEditorDock> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // 1. TEMPLATE SELECTOR CAROUSEL
-          _buildTemplateCarousel(isDark),
+          _buildTemplateCarousel(scheme, flex),
           const SizedBox(height: 8),
 
           // 2. TOOL CATEGORY TABS (Meme / Màu / Chữ)
-          _buildToolTabs(scheme, isDark),
+          _buildToolTabs(scheme, flex),
           const SizedBox(height: 8),
 
           // 3. TOOL CONTENT BODY
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
-            child: _buildTabContent(activeSticker, isDark),
+            child: _buildTabContent(activeSticker, scheme, flex),
           ),
           const SizedBox(height: 10),
 
@@ -123,14 +118,9 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  side: BorderSide(
-                    color: isDark
-                        ? const Color(0xFF334155)
-                        : const Color(0xFFE2E8F0),
-                    width: 1.5,
-                  ),
+                  side: BorderSide(color: flex.borderStrong, width: 1),
                 ),
                 icon: const Icon(Icons.share_rounded, size: 16),
                 label: const Text(
@@ -145,66 +135,49 @@ class StudioEditorDockState extends State<StudioEditorDock> {
               ),
               const SizedBox(width: 8),
 
-              // Master HD Download Button
+              // Master HD Download Button (Editorial Terracotta CTA)
               Expanded(
                 child: SizedBox(
                   height: 44,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF4F46E5),
-                          Color(0xFF7C3AED),
-                          Color(0xFFEC4899),
-                        ],
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: flex.actionColor,
+                      foregroundColor: flex.onActionColor,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: widget.viewState.isExporting
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                    icon: widget.viewState.isExporting
+                        ? SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                flex.onActionColor,
                               ),
-                            )
-                          : const Icon(
-                              Icons.download_rounded,
-                              size: 18,
-                              color: Colors.white,
                             ),
-                      label: Text(
-                        widget.viewState.isExporting
-                            ? 'Đang xuất HD...'
-                            : 'Tải ảnh HD',
-                        style: const TextStyle(
-                          fontFamily: AppConstants.fontFamily,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
+                          )
+                        : Icon(
+                            Icons.download_rounded,
+                            size: 18,
+                            color: flex.onActionColor,
+                          ),
+                    label: Text(
+                      widget.viewState.isExporting
+                          ? 'Đang xuất HD...'
+                          : 'Tải ảnh HD',
+                      style: TextStyle(
+                        fontFamily: AppConstants.fontFamily,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: flex.onActionColor,
                       ),
-                      onPressed: widget.viewState.isExporting
-                          ? null
-                          : widget.onDownload,
                     ),
+                    onPressed: widget.viewState.isExporting
+                        ? null
+                        : widget.onDownload,
                   ),
                 ),
               ),
@@ -215,7 +188,7 @@ class StudioEditorDockState extends State<StudioEditorDock> {
     );
   }
 
-  Widget _buildTemplateCarousel(bool isDark) {
+  Widget _buildTemplateCarousel(ColorScheme scheme, FlexThemeExtension flex) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -232,21 +205,11 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? const Color(0xFF4F46E5)
-                      : (isDark
-                          ? const Color(0xFF1E293B)
-                          : const Color(0xFFF1F5F9)),
+                  color: isSelected ? scheme.primary : flex.subtleSurface,
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
+                  border: Border.all(
+                    color: isSelected ? scheme.primary : flex.cardBorder,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -259,10 +222,10 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                         fontFamily: AppConstants.fontFamily,
                         fontSize: 11,
                         fontWeight:
-                            isSelected ? FontWeight.w800 : FontWeight.w600,
+                            isSelected ? FontWeight.w700 : FontWeight.w600,
                         color: isSelected
-                            ? Colors.white
-                            : (isDark ? Colors.white70 : Colors.black87),
+                            ? scheme.onPrimary
+                            : scheme.onSurface,
                       ),
                     ),
                   ],
@@ -275,48 +238,45 @@ class StudioEditorDockState extends State<StudioEditorDock> {
     );
   }
 
-  Widget _buildToolTabs(ColorScheme scheme, bool isDark) {
+  Widget _buildToolTabs(ColorScheme scheme, FlexThemeExtension flex) {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+        color: flex.subtleSurface,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: flex.cardBorder),
       ),
       child: Row(
         children: [
           Expanded(
-            child: _buildTabPill('🔥 Meme', _EditorTab.meme, isDark),
+            child: _buildTabPill('🔥 Meme', _EditorTab.meme, scheme, flex),
           ),
           Expanded(
-            child: _buildTabPill('🎨 Màu', _EditorTab.color, isDark),
+            child: _buildTabPill('🎨 Màu', _EditorTab.color, scheme, flex),
           ),
           Expanded(
-            child: _buildTabPill('✏️ Chữ', _EditorTab.text, isDark),
+            child: _buildTabPill('✏️ Chữ', _EditorTab.text, scheme, flex),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTabPill(String label, _EditorTab tab, bool isDark) {
+  Widget _buildTabPill(
+    String label,
+    _EditorTab tab,
+    ColorScheme scheme,
+    FlexThemeExtension flex,
+  ) {
     final bool isSelected = _currentTab == tab;
     return GestureDetector(
       onTap: () => setState(() => _currentTab = tab),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? const Color(0xFF334155) : Colors.white)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                  ),
-                ]
-              : null,
+          color: isSelected ? flex.cardSurface : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+          border: isSelected ? Border.all(color: flex.cardBorder) : null,
         ),
         child: Center(
           child: Text(
@@ -324,8 +284,8 @@ class StudioEditorDockState extends State<StudioEditorDock> {
             style: TextStyle(
               fontFamily: AppConstants.fontFamily,
               fontSize: 11,
-              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              color: isSelected ? const Color(0xFF4F46E5) : Colors.grey.shade600,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -333,18 +293,26 @@ class StudioEditorDockState extends State<StudioEditorDock> {
     );
   }
 
-  Widget _buildTabContent(PlacedSticker? activeSticker, bool isDark) {
+  Widget _buildTabContent(
+    PlacedSticker? activeSticker,
+    ColorScheme scheme,
+    FlexThemeExtension flex,
+  ) {
     switch (_currentTab) {
       case _EditorTab.meme:
-        return _buildMemeTab(activeSticker, isDark);
+        return _buildMemeTab(activeSticker, scheme, flex);
       case _EditorTab.color:
-        return _buildColorTab(isDark);
+        return _buildColorTab(scheme, flex);
       case _EditorTab.text:
-        return _buildTextTab(isDark);
+        return _buildTextTab(scheme, flex);
     }
   }
 
-  Widget _buildMemeTab(PlacedSticker? activeSticker, bool isDark) {
+  Widget _buildMemeTab(
+    PlacedSticker? activeSticker,
+    ColorScheme scheme,
+    FlexThemeExtension flex,
+  ) {
     final List<StickerItem> stickers = _selectedCategory == null
         ? StudioStickerCatalog.all
         : StudioStickerCatalog.byCategory(_selectedCategory!);
@@ -358,21 +326,27 @@ class StudioEditorDockState extends State<StudioEditorDock> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildCategoryFilterChip(null, 'Tất cả (15)'),
+              _buildCategoryFilterChip(null, 'Tất cả (15)', scheme, flex),
               const SizedBox(width: 5),
               _buildCategoryFilterChip(
                 StickerCategory.flexRefined,
                 '👑 Flex Tinh Tế',
+                scheme,
+                flex,
               ),
               const SizedBox(width: 5),
               _buildCategoryFilterChip(
                 StickerCategory.selfDeprecating,
                 '🐱 Tự Trào',
+                scheme,
+                flex,
               ),
               const SizedBox(width: 5),
               _buildCategoryFilterChip(
                 StickerCategory.manifestComeback,
                 '🧿 Manifest',
+                scheme,
+                flex,
               ),
             ],
           ),
@@ -434,10 +408,10 @@ class StudioEditorDockState extends State<StudioEditorDock> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+              color: flex.subtleSurface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                color: scheme.primary.withValues(alpha: 0.3),
               ),
             ),
             child: Row(
@@ -448,7 +422,7 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                     value: activeSticker.scale,
                     min: 0.5,
                     max: 2.2,
-                    activeColor: const Color(0xFF6366F1),
+                    activeColor: scheme.primary,
                     onChanged: (val) {
                       widget.controller.updateSticker(
                         activeSticker.copyWith(scale: val),
@@ -462,7 +436,7 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                     value: activeSticker.rotation,
                     min: -math.pi,
                     max: math.pi,
-                    activeColor: const Color(0xFF6366F1),
+                    activeColor: scheme.primary,
                     onChanged: (val) {
                       widget.controller.updateSticker(
                         activeSticker.copyWith(rotation: val),
@@ -472,8 +446,11 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.delete_outline_rounded,
-                      size: 16, color: Colors.red),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 16,
+                    color: flex.gradeDangerColor,
+                  ),
                   onPressed: () {
                     widget.controller.deleteSticker(activeSticker.id);
                   },
@@ -486,7 +463,12 @@ class StudioEditorDockState extends State<StudioEditorDock> {
     );
   }
 
-  Widget _buildCategoryFilterChip(StickerCategory? cat, String label) {
+  Widget _buildCategoryFilterChip(
+    StickerCategory? cat,
+    String label,
+    ColorScheme scheme,
+    FlexThemeExtension flex,
+  ) {
     final bool isSelected = _selectedCategory == cat;
     return GestureDetector(
       onTap: () => setState(() => _selectedCategory = cat),
@@ -494,13 +476,11 @@ class StudioEditorDockState extends State<StudioEditorDock> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF6366F1).withValues(alpha: 0.15)
+              ? scheme.primaryContainer
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF6366F1)
-                : Colors.grey.withValues(alpha: 0.3),
+            color: isSelected ? scheme.primary : flex.cardBorder,
           ),
         ),
         child: Text(
@@ -508,15 +488,15 @@ class StudioEditorDockState extends State<StudioEditorDock> {
           style: TextStyle(
             fontFamily: AppConstants.fontFamily,
             fontSize: 9.5,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? const Color(0xFF4F46E5) : Colors.grey.shade600,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildColorTab(bool isDark) {
+  Widget _buildColorTab(ColorScheme scheme, FlexThemeExtension flex) {
     return SingleChildScrollView(
       key: const ValueKey('tab_color'),
       scrollDirection: Axis.horizontal,
@@ -534,23 +514,11 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                 ),
                 decoration: BoxDecoration(
                   color: p.cardBackground,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isSelected
-                        ? const Color(0xFF4F46E5)
-                        : (isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFE2E8F0)),
+                    color: isSelected ? scheme.primary : flex.cardBorder,
                     width: isSelected ? 2 : 1,
                   ),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
-                            blurRadius: 8,
-                          ),
-                        ]
-                      : null,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -584,7 +552,7 @@ class StudioEditorDockState extends State<StudioEditorDock> {
     );
   }
 
-  Widget _buildTextTab(bool isDark) {
+  Widget _buildTextTab(ColorScheme scheme, FlexThemeExtension flex) {
     return Column(
       key: const ValueKey('tab_text'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -606,7 +574,7 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                     hintStyle: TextStyle(
                       fontFamily: AppConstants.fontFamily,
                       fontSize: 10.5,
-                      color: Colors.grey.shade500,
+                      color: scheme.onSurfaceVariant,
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -614,11 +582,7 @@ class StudioEditorDockState extends State<StudioEditorDock> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(
-                        color: isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFCBD5E1),
-                      ),
+                      borderSide: BorderSide(color: flex.cardBorder),
                     ),
                   ),
                 ),
@@ -645,8 +609,9 @@ class StudioEditorDockState extends State<StudioEditorDock> {
               height: 36,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4F46E5),
-                  foregroundColor: Colors.white,
+                  backgroundColor: scheme.primary,
+                  foregroundColor: scheme.onPrimary,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),

@@ -52,8 +52,6 @@ class RetakeCampaignSummaryBar extends StatelessWidget {
             summary.currentClassification.minCutoff;
 
     return FlexCard(
-      gradient: flex.heroGradient,
-      showNeonGlow: hasPlanned,
       borderColor: hasPlanned ? scheme.primary.withValues(alpha: 0.45) : null,
       padding: const EdgeInsets.all(AppConstants.spaceMd),
       child: Column(
@@ -107,6 +105,7 @@ class RetakeCampaignSummaryBar extends StatelessWidget {
           PrimaryGradientButton(
             label: 'Tạo thẻ Chiến dịch Gỡ điểm!',
             leadingIcon: Icons.auto_awesome_rounded,
+            useActionAccent: true,
             onPressed: onTapFlexRetake,
           ),
         ],

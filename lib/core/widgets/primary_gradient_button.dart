@@ -3,7 +3,7 @@ import 'package:flexgpa/core/theme/flex_theme_extension.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-/// Full-rounded gradient CTA button with tactile scale(0.97) press feedback.
+/// Matte editorial CTA button (Ink Navy by default, or Terracotta via [useActionAccent]).
 class PrimaryGradientButton extends StatefulWidget {
   const PrimaryGradientButton({
     super.key,
@@ -12,9 +12,10 @@ class PrimaryGradientButton extends StatefulWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.gradient,
+    this.useActionAccent = false,
     this.isLoading = false,
     this.expand = true,
-    this.minHeight = 48,
+    this.minHeight = 46,
     this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
   });
 
@@ -23,6 +24,7 @@ class PrimaryGradientButton extends StatefulWidget {
   final IconData? leadingIcon;
   final IconData? trailingIcon;
   final Gradient? gradient;
+  final bool useActionAccent;
   final bool isLoading;
   final bool expand;
   final double minHeight;
@@ -46,33 +48,34 @@ class _PrimaryGradientButtonState extends State<PrimaryGradientButton> {
   Widget build(BuildContext context) {
     final FlexThemeExtension flex = context.flexTheme;
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Gradient activeGradient = widget.gradient ?? flex.ctaGradient;
-    final Color foregroundColor = _isEnabled
+    final Color fillColor = widget.useActionAccent
+        ? flex.actionColor
+        : scheme.primary;
+    final Color activeForeground = widget.gradient != null
         ? Colors.white
+        : (widget.useActionAccent ? flex.onActionColor : scheme.onPrimary);
+    final Color foregroundColor = _isEnabled
+        ? activeForeground
         : scheme.onSurfaceVariant;
+    final BorderRadius buttonRadius = BorderRadius.circular(
+      AppConstants.radiusDefault,
+    );
 
     final Widget content = AnimatedScale(
-      scale: _isPressed ? 0.97 : 1.0,
+      scale: _isPressed ? 0.985 : 1.0,
       duration: const Duration(milliseconds: 110),
       curve: Curves.easeOut,
       child: Opacity(
-        opacity: _isEnabled ? 1.0 : 0.72,
+        opacity: _isEnabled ? 1.0 : 0.48,
         child: Container(
           constraints: BoxConstraints(minHeight: widget.minHeight),
           width: widget.expand ? double.infinity : null,
           decoration: BoxDecoration(
-            gradient: _isEnabled ? activeGradient : null,
-            color: _isEnabled ? null : scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppConstants.radiusFull),
-            boxShadow: _isEnabled
-                ? [
-                    BoxShadow(
-                      color: flex.neonGlowColor,
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : null,
+            gradient: _isEnabled ? widget.gradient : null,
+            color: _isEnabled
+                ? (widget.gradient == null ? fillColor : null)
+                : scheme.surfaceContainerHighest,
+            borderRadius: buttonRadius,
           ),
           child: Material(
             color: Colors.transparent,
@@ -86,7 +89,7 @@ class _PrimaryGradientButtonState extends State<PrimaryGradientButton> {
               onTapDown: (_) => _setPressed(true),
               onTapUp: (_) => _setPressed(false),
               onTapCancel: () => _setPressed(false),
-              borderRadius: BorderRadius.circular(AppConstants.radiusFull),
+              borderRadius: buttonRadius,
               child: Padding(
                 padding: widget.padding,
                 child: Row(
